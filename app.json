@@ -13,7 +13,8 @@
       "infoPlist": {
         "NSCameraUsageDescription": "$(PRODUCT_NAME) needs access to your Camera to scan QR codes.",
         "NSMicrophoneUsageDescription": "This app does not use the microphone."
-      }
+      },
+      "bundleIdentifier": "com.faizhussain7.globalqrscanner"
     },
     "android": {
       "adaptiveIcon": {
@@ -22,7 +23,10 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "permissions": ["CAMERA"],
+      "permissions": [
+        "CAMERA",
+        "android.permission.CAMERA"
+      ],
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.faizhussain7.globalqrscanner"

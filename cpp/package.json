@@ -1,0 +1,27 @@
+{
+  "name": "gqr-native-modules",
+  "version": "1.0.0",
+  "description": "C++ Native Modules for GQR App (QR Scanner and Image Processing)",
+  "main": "index.js",
+  "scripts": {
+    "build": "cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build",
+    "clean": "rm -rf build",
+    "test": "echo \"Native modules need to be tested on device\""
+  },
+  "dependencies": {
+    "react-native": "0.81.5"
+  },
+  "devDependencies": {
+    "cmake-js": "^7.0.0"
+  },
+  "keywords": [
+    "react-native",
+    "c++",
+    "native-module",
+    "qr-scanner",
+    "image-processing",
+    "jsi"
+  ],
+  "author": "GQR Team",
+  "license": "MIT"
+}

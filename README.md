@@ -4,9 +4,9 @@
 
 A **next-generation global QR scanner app** built with **React Native (Expo)** and **react-native-vision-camera** that can detect and intelligently handle **any QR code worldwide**.
 
-[![Expo](https://img.shields.io/badge/Expo-54-blue.svg)](https://expo.dev)
-[![React Native](https://img.shields.io/badge/React%20Native-0.81-blue.svg)](https://reactnative.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org)
+[![Expo](https:
+[![React Native](https:
+[![TypeScript](https:
 
 </div>
 
@@ -135,7 +135,7 @@ A **next-generation global QR scanner app** built with **React Native (Expo)** a
 
 ```bash
 # Clone the repository
-git clone https://github.com/faizhussain7/GQR---GlobalQR.git
+git clone https:
 cd GQR---GlobalQR
 
 # Install dependencies
@@ -232,8 +232,8 @@ The app automatically detects QR types:
 
 ```typescript
 parseQRCodeContent(content: string) => {
-  if (starts with "upi://pay?") → UPI Payment
-  else if (starts with "http://") → URL
+  if (starts with "upi:
+  else if (starts with "http:
   else if (starts with "WIFI:") → WiFi Network
   else if (starts with "BEGIN:VCARD") → Contact Card
   else if (starts with "mailto:") → Email
@@ -246,7 +246,7 @@ parseQRCodeContent(content: string) => {
 - Parses UPI parameters: `pa`, `pn`, `am`, `tn`, `cu`
 - Shows payment details in a beautiful card
 - Provides quick-action buttons for popular UPI apps
-- Deep links into payment apps using `upi://` scheme
+- Deep links into payment apps using `upi:
 
 ### 4. **Scan History**
 - Automatically saves all scans to AsyncStorage
@@ -362,9 +362,9 @@ cd ios && xcodebuild -workspace *.xcworkspace -scheme YourApp archive
 ## 📚 Documentation
 
 - [Setup Guide](./SETUP.md) - Detailed installation instructions
-- [Expo Docs](https://docs.expo.dev)
-- [Vision Camera Docs](https://react-native-vision-camera.com)
-- [Expo Router Docs](https://docs.expo.dev/router/introduction)
+- [Expo Docs](https:
+- [Vision Camera Docs](https:
+- [Expo Router Docs](https:
 
 ---
 
@@ -388,10 +388,10 @@ This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) 
 
 ## 🙏 Acknowledgments
 
-- [react-native-vision-camera](https://github.com/mrousavy/react-native-vision-camera) by Marc Rousavy
-- [Expo](https://expo.dev) team for the amazing framework
-- [Moti](https://moti.fyi) for beautiful animations
-- [Zustand](https://github.com/pmndrs/zustand) for simple state management
+- [react-native-vision-camera](https:
+- [Expo](https:
+- [Moti](https:
+- [Zustand](https:
 
 ---
 

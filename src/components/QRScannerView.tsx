@@ -1,374 +1,286 @@
-import { useThemedColors } from "@/src/theme/colors";
-import {
-  Box,
-  Center,
-  Pressable,
-  Text,
-  VStack,
-  useToast,
-} from "@gluestack-ui/themed";
-import * as Haptics from "expo-haptics";
-import {
-  Camera as CameraIcon,
-  Flashlight,
-  FlashlightOff,
-} from "lucide-react-native";
-import { MotiView } from "moti";
-import { useEffect, useMemo, useState } from "react";
-import { StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  Camera,
-  useCameraDevice,
-  useCameraPermission,
-  useCodeScanner,
-} from "react-native-vision-camera";
+import { YStack, XStack, Text } from 'tamagui'
+import { Button } from './ui/Button'
+import { Pressable } from 'react-native'
+import * as Haptics from 'expo-haptics'
+import { useColorScheme } from 'react-native'
+import { Camera as CameraIcon, Flashlight, FlashlightOff } from 'lucide-react-native'
+import { MotiView } from 'moti'
+import { useEffect, useMemo, useState } from 'react'
+import { StyleSheet } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { Camera, useCameraDevice, useCameraPermission, useCodeScanner } from 'react-native-vision-camera'
 
 interface QRScannerViewProps {
-  onCodeScanned: (code: string) => void;
-  isActive: boolean;
+  onCodeScanned: (code: string) => void
+  isActive: boolean
 }
 
-export default function QRScannerView({
-  onCodeScanned,
-  isActive,
-}: QRScannerViewProps) {
-  const toast = useToast();
-  const [hasPermission, setHasPermission] = useState(false);
-  const [torchEnabled, setTorchEnabled] = useState(false);
-  const [lastScannedCode, setLastScannedCode] = useState<string>("");
-  const [permissionDeniedCount, setPermissionDeniedCount] = useState(0);
-  const colors = useThemedColors();
+export default function QRScannerView({ onCodeScanned, isActive }: QRScannerViewProps) {
+  const colorScheme = useColorScheme()
+  const isDark = colorScheme === 'dark'
+  const [hasPermission, setHasPermission] = useState(false)
+  const [torchEnabled, setTorchEnabled] = useState(false)
+  const [lastScannedCode, setLastScannedCode] = useState<string>('')
+  const [permissionDeniedCount, setPermissionDeniedCount] = useState(0)
+
+  const { hasPermission: cameraPermission, requestPermission } = useCameraPermission()
+  const device = useCameraDevice('back')
+
+  useEffect(() => {
+    if (cameraPermission) {
+      setHasPermission(true)
+    } else {
+      requestPermission().then((granted: boolean) => {
+        setHasPermission(granted)
+        if (!granted) {
+          setPermissionDeniedCount((prev) => prev + 1)
+        }
+      })
+    }
+  }, [cameraPermission, requestPermission])
+
+  const codeScanner = useCodeScanner({
+    codeTypes: ['qr', 'ean-13'],
+    onCodeScanned: (codes) => {
+      if (codes.length > 0 && codes[0]?.value && codes[0]!.value !== lastScannedCode) {
+        const code = codes[0]!.value
+        setLastScannedCode(code)
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+        onCodeScanned(code)
+      }
+    },
+  })
+
+  const toggleTorch = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    setTorchEnabled((prev) => !prev)
+  }
 
   const palette = useMemo(
     () => ({
-      background: colors.appBackground,
-      overlay: colors.modalOverlay,
-      accent: colors.accentPrimary,
-      neon: colors.accentSecondary,
-      scanLine: colors.accentScanLine,
-      torchBg: colors.torchBackground,
-      torchBorder: colors.torchBorder,
-      torchGlow: colors.torchButtonShadow,
-      textPrimary: colors.textPrimary,
-      textSecondary: colors.textSecondary,
-      halo: colors.haloCamera,
+      background: isDark ? '#040711' : '#f8fafc',
+      overlay: 'rgba(0, 0, 0, 0.8)',
+      accent: '#3b82f6',
+      neon: '#06b6d4',
+      scanLine: '#22c55e',
+      torchBg: 'rgba(255, 255, 255, 0.2)',
+      text: isDark ? '#f8fafc' : '#1e293b',
+      textSecondary: isDark ? '#94a3b8' : '#64748b',
+      border: isDark ? '#334155' : '#e2e8f0',
     }),
-    [colors]
-  );
+    [isDark]
+  )
 
-  const { hasPermission: hasCamPermission } = useCameraPermission();
-  const device = useCameraDevice("back");
-
-  useEffect(() => {
-    setHasPermission(hasCamPermission);
-    if (!hasCamPermission) {
-      toast.show({
-        placement: "top",
-        render: () => (
-          <SafeAreaView edges={["bottom", "left", "right", "top"]}>
-            <Box bg="$warning400" px="$4" py="$2" rounded="$md" hardShadow="5">
-              <Text color="$white" fontWeight="$medium">
-                Camera permission required to scan QR codes
-              </Text>
-            </Box>
-          </SafeAreaView>
-        ),
-      });
-    }
-  }, [hasCamPermission]);
-
-  const handlePermissionRequest = async () => {
-    const status = await Camera.requestCameraPermission();
-    if (status === "granted") {
-      setHasPermission(true);
-      setPermissionDeniedCount(0);
-    } else {
-      setHasPermission(false);
-      setPermissionDeniedCount((prev) => prev + 1);
-      if (permissionDeniedCount >= 2) {
-        toast.show({
-          placement: "top",
-          render: () => (
-            <SafeAreaView edges={["bottom", "left", "right", "top"]}>
-              <Box
-                bg="$warning600"
-                px="$4"
-                py="$2"
-                rounded="$md"
-                hardShadow="5"
-              >
-                <Text color="$white" fontWeight="$semibold">
-                  Permission denied multiple times. Please enable camera access
-                  from app settings.
-                </Text>
-              </Box>
-            </SafeAreaView>
-          ),
-        });
-      }
-    }
-  };
-
-  const codeScanner = useCodeScanner({
-    codeTypes: ["qr", "ean-13"],
-    onCodeScanned: (codes) => {
-      if (!isActive || codes.length === 0) return;
-      const code = codes[0];
-      if (code.value && code.value !== lastScannedCode) {
-        setLastScannedCode(code.value);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        onCodeScanned(code.value);
-      }
-    },
-  });
-
-  const toggleTorch = () => {
-    setTorchEnabled((prev) => !prev);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  };
-
-  if (!hasPermission) {
+  if (!device || !hasPermission) {
     return (
-      <Center flex={1} bg={colors.surfaceCard} p="$6">
-        <VStack space="lg" alignItems="center">
-          <Box
-            width={96}
-            height={96}
-            borderRadius={48}
-            alignItems="center"
-            justifyContent="center"
-            bg={palette.halo}
-          >
-            <CameraIcon size={48} color={palette.accent} />
-          </Box>
-          <VStack space="md" alignItems="center">
-            <Text
-              color={palette.textPrimary}
-              size="lg"
-              fontWeight="$semibold"
-              textAlign="center"
-            >
-              Camera permission required
-            </Text>
-            <Text color={palette.textSecondary} size="sm" textAlign="center">
-              We need access to your camera to scan QR codes securely.
-            </Text>
-          </VStack>
-          <Pressable
-            onPress={handlePermissionRequest}
-            accessibilityRole="button"
-          >
-            <Box bg="$brandPrimary600" px="$6" py="$3" borderRadius="$pill">
-              <Text color="$white" fontWeight="$semibold">
-                Grant Permission
-              </Text>
-            </Box>
-          </Pressable>
-        </VStack>
-      </Center>
-    );
-  }
-
-  if (!device) {
-    return (
-      <Center flex={1} bg={colors.surfaceCard}>
-        <Text color={palette.textPrimary} size="md" textAlign="center">
-          No camera device found
+      <YStack flex={1} bg={palette.background} ai="center" jc="center">
+        <Text color={palette.text} fontSize="$4" fontWeight="600">
+          Camera Permission Required
         </Text>
-      </Center>
-    );
+        <Text color={palette.textSecondary} mt="$2" textAlign="center" px="$4">
+          Please grant camera permission to scan QR codes
+        </Text>
+        {permissionDeniedCount > 0 && (
+          <Button
+            mt="$4"
+            onPress={() => requestPermission()}
+            variant="primary"
+          >
+            Request Permission Again
+          </Button>
+        )}
+      </YStack>
+    )
   }
 
   return (
-    <Box flex={1}>
+    <YStack flex={1} bg="black">
       <Camera
         style={StyleSheet.absoluteFill}
         device={device}
         isActive={isActive}
         codeScanner={codeScanner}
-        torch={torchEnabled ? "on" : "off"}
-        enableZoomGesture
-        focusable
-        photo={false}
-        video={false}
+        torch={torchEnabled ? 'on' : 'off'}
       />
-      <Box style={styles.overlay}>
-        <Box
-          style={[
-            styles.unfocusedContainer,
-            { backgroundColor: palette.overlay },
-          ]}
-        />
-        <Box style={styles.middleContainer}>
-          <Box
-            style={[
-              styles.unfocusedContainer,
-              { backgroundColor: palette.overlay },
-            ]}
-          />
-          <Box
-            style={[styles.focusedContainer, { borderColor: palette.accent }]}
-          >
-            <MotiView
-              from={{ opacity: 0.35, scale: 0.94 }}
-              animate={{ opacity: 0.9, scale: 1 }}
-              transition={{ type: "timing", duration: 1400, loop: true }}
-              style={[styles.scannerBorder, { borderColor: palette.accent }]}
-            >
-              <Box
-                style={[
-                  styles.corner,
-                  styles.topLeft,
-                  { borderColor: palette.neon },
-                ]}
-              />
-              <Box
-                style={[
-                  styles.corner,
-                  styles.topRight,
-                  { borderColor: palette.neon },
-                ]}
-              />
-              <Box
-                style={[
-                  styles.corner,
-                  styles.bottomLeft,
-                  { borderColor: palette.neon },
-                ]}
-              />
-              <Box
-                style={[
-                  styles.corner,
-                  styles.bottomRight,
-                  { borderColor: palette.neon },
-                ]}
-              />
-            </MotiView>
-            <MotiView
-              from={{ translateY: -100, opacity: 0 }}
-              animate={{ translateY: 100, opacity: 1 }}
-              transition={{ type: "timing", duration: 2200, loop: true }}
-              style={[styles.scanLine, { backgroundColor: palette.scanLine }]}
-            />
-          </Box>
-          <Box
-            style={[
-              styles.unfocusedContainer,
-              { backgroundColor: palette.overlay },
-            ]}
-          />
-        </Box>
-        <Box
-          style={[
-            styles.unfocusedContainer,
-            { backgroundColor: palette.overlay },
-          ]}
-        />
-      </Box>
-      <Pressable
-        style={[
-          styles.torchButton,
-          {
-            backgroundColor: palette.torchBg,
-            borderColor: palette.torchBorder,
-            shadowColor: palette.torchGlow,
-            shadowOffset: { width: 0, height: 16 },
-            shadowOpacity: 0.3,
-            shadowRadius: 24,
-            elevation: 20,
-            marginVertical: 16,
-          },
-        ]}
-        onPress={toggleTorch}
-        accessibilityRole="button"
-        accessibilityLabel={torchEnabled ? "Disable torch" : "Enable torch"}
+
+      {}
+      <MotiView
+        style={[StyleSheet.absoluteFill, styles.overlay]}
+        from={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ type: 'timing', duration: 300 }}
       >
-        {torchEnabled ? (
-          <Flashlight size={26} color={palette.neon} />
-        ) : (
-          <FlashlightOff size={26} color={palette.neon} />
-        )}
-      </Pressable>
-    </Box>
-  );
+        {}
+        <YStack style={[styles.topOverlay, { backgroundColor: palette.overlay }]} />
+
+        {}
+        <XStack style={[styles.leftOverlay, { backgroundColor: palette.overlay }]} />
+
+        {}
+        <XStack style={[styles.rightOverlay, { backgroundColor: palette.overlay }]} />
+
+        {}
+        <YStack style={[styles.bottomOverlay, { backgroundColor: palette.overlay }]} />
+
+        {}
+        <YStack style={[styles.scannerFrame, { borderColor: palette.accent }]}>
+          {}
+          <XStack style={styles.cornerTopLeft}>
+            <YStack style={[styles.cornerLine, { backgroundColor: palette.accent }]} />
+            <YStack style={[styles.cornerLine, { backgroundColor: palette.accent }]} />
+          </XStack>
+          <XStack style={styles.cornerTopRight}>
+            <YStack style={[styles.cornerLine, { backgroundColor: palette.accent }]} />
+            <YStack style={[styles.cornerLine, { backgroundColor: palette.accent }]} />
+          </XStack>
+          <XStack style={styles.cornerBottomLeft}>
+            <YStack style={[styles.cornerLine, { backgroundColor: palette.accent }]} />
+            <YStack style={[styles.cornerLine, { backgroundColor: palette.accent }]} />
+          </XStack>
+          <XStack style={styles.cornerBottomRight}>
+            <YStack style={[styles.cornerLine, { backgroundColor: palette.accent }]} />
+            <YStack style={[styles.cornerLine, { backgroundColor: palette.accent }]} />
+          </XStack>
+
+          {}
+          <MotiView
+            style={[styles.scanLine, { borderColor: palette.scanLine }]}
+            from={{ top: 0 }}
+            animate={{ top: 200 }}
+            transition={{ type: 'timing', duration: 2000, loop: true, repeatReverse: false }}
+          />
+        </YStack>
+      </MotiView>
+
+      {}
+      <SafeAreaView style={styles.torchContainer}>
+        <Pressable onPress={toggleTorch} style={styles.torchButton}>
+          {torchEnabled ? (
+            <FlashlightOff size={24} color="white" />
+          ) : (
+            <Flashlight size={24} color="white" />
+          )}
+        </Pressable>
+      </SafeAreaView>
+
+      {}
+      <SafeAreaView style={styles.cameraSwitchContainer}>
+        <Pressable style={styles.cameraSwitchButton}>
+          <CameraIcon size={24} color="white" />
+        </Pressable>
+      </SafeAreaView>
+    </YStack>
+  )
 }
 
 const styles = StyleSheet.create({
   overlay: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: "center",
-  },
-  unfocusedContainer: {
     flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  middleContainer: {
-    flexDirection: "row",
+  topOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '30%',
   },
-  focusedContainer: {
-    width: 260,
-    height: 260,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 32,
+  leftOverlay: {
+    position: 'absolute',
+    left: 0,
+    top: '30%',
+    bottom: '30%',
+    width: '20%',
   },
-  scannerBorder: {
-    width: 260,
-    height: 260,
-    position: "absolute",
-    borderRadius: 32,
+  rightOverlay: {
+    position: 'absolute',
+    right: 0,
+    top: '30%',
+    bottom: '30%',
+    width: '20%',
   },
-  corner: {
-    position: "absolute",
+  bottomOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '30%',
+  },
+  scannerFrame: {
+    position: 'absolute',
+    width: '60%',
+    height: '40%',
+    borderWidth: 2,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  cornerTopLeft: {
+    position: 'absolute',
+    top: -1,
+    left: -1,
+    width: 40,
+    height: 40,
+    borderTopWidth: 0,
+    borderLeftWidth: 0,
+  },
+  cornerTopRight: {
+    position: 'absolute',
+    top: -1,
+    right: -1,
     width: 40,
     height: 40,
   },
-  topLeft: {
-    top: 0,
-    left: 0,
-    borderTopWidth: 4,
-    borderLeftWidth: 4,
-    borderTopLeftRadius: 32,
+  cornerBottomLeft: {
+    position: 'absolute',
+    bottom: -1,
+    left: -1,
+    width: 40,
+    height: 40,
   },
-  topRight: {
-    top: 0,
-    right: 0,
-    borderTopWidth: 4,
-    borderRightWidth: 4,
-    borderTopRightRadius: 32,
+  cornerBottomRight: {
+    position: 'absolute',
+    bottom: -1,
+    right: -1,
+    width: 40,
+    height: 40,
   },
-  bottomLeft: {
-    bottom: 0,
-    left: 0,
-    borderBottomWidth: 4,
-    borderLeftWidth: 4,
-    borderBottomLeftRadius: 32,
-  },
-  bottomRight: {
-    bottom: 0,
-    right: 0,
-    borderBottomWidth: 4,
-    borderRightWidth: 4,
-    borderBottomRightRadius: 32,
+  cornerLine: {
+    position: 'absolute',
+    width: 4,
+    height: 20,
   },
   scanLine: {
-    width: "100%",
-    height: 2.5,
-    opacity: 0.85,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 2,
+    borderBottomWidth: 2,
+  },
+  torchContainer: {
+    position: 'absolute',
+    bottom: 20,
+    left: 20,
   },
   torchButton: {
-    position: "absolute",
-    top: 120,
-    right: 24,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1.5,
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.3,
-    shadowRadius: 24,
-    elevation: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-});
+  cameraSwitchContainer: {
+    position: 'absolute',
+    bottom: 20,
+    right: 20,
+  },
+  cameraSwitchButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+})

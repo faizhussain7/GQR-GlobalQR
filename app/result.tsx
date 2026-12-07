@@ -1,3 +1,3 @@
-import ResultScreen from "@/src/screens/ResultScreen";
+import ResultScreen from "@/src/features/result/screens/ResultScreen";
 
 export default ResultScreen;

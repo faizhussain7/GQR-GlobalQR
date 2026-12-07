@@ -6,13 +6,9 @@ export interface ParsedQRData {
   data: any;
 }
 
-/**
- * Parse QR code content and classify it
- */
 export function parseQRCodeContent(content: string): ParsedQRData {
   const trimmedContent = content.trim();
 
-  // UPI Payment QR
   if (trimmedContent.toLowerCase().startsWith('upi://pay?')) {
     return {
       type: 'UPI',
@@ -21,7 +17,6 @@ export function parseQRCodeContent(content: string): ParsedQRData {
     };
   }
 
-  // URL (http/https)
   if (/^https?:\/\//i.test(trimmedContent)) {
     return {
       type: 'URL',
@@ -30,7 +25,6 @@ export function parseQRCodeContent(content: string): ParsedQRData {
     };
   }
 
-  // WiFi QR
   if (/^WIFI:/i.test(trimmedContent)) {
     return {
       type: 'WIFI',
@@ -39,7 +33,6 @@ export function parseQRCodeContent(content: string): ParsedQRData {
     };
   }
 
-  // vCard
   if (/^BEGIN:VCARD/i.test(trimmedContent)) {
     return {
       type: 'VCARD',
@@ -48,7 +41,6 @@ export function parseQRCodeContent(content: string): ParsedQRData {
     };
   }
 
-  // Email
   if (/^mailto:/i.test(trimmedContent)) {
     return {
       type: 'EMAIL',
@@ -57,7 +49,6 @@ export function parseQRCodeContent(content: string): ParsedQRData {
     };
   }
 
-  // Phone
   if (/^tel:/i.test(trimmedContent)) {
     return {
       type: 'PHONE',
@@ -66,7 +57,6 @@ export function parseQRCodeContent(content: string): ParsedQRData {
     };
   }
 
-  // Default to TEXT
   return {
     type: 'TEXT',
     raw: trimmedContent,
@@ -74,28 +64,21 @@ export function parseQRCodeContent(content: string): ParsedQRData {
   };
 }
 
-/**
- * Parse UPI payment QR content
- */
 function parseUPIContent(upiString: string) {
   const url = new URL(upiString);
   const params = url.searchParams;
 
   return {
-    pa: params.get('pa') || '', // Payee address
-    pn: params.get('pn') || '', // Payee name
-    am: params.get('am') || '', // Amount
-    tn: params.get('tn') || '', // Transaction note
-    cu: params.get('cu') || 'INR', // Currency
-    mc: params.get('mc') || '', // Merchant code
-    tr: params.get('tr') || '', // Transaction reference
+    pa: params.get('pa') || '',
+    pn: params.get('pn') || '',
+    am: params.get('am') || '',
+    tn: params.get('tn') || '',
+    cu: params.get('cu') || 'INR',
+    mc: params.get('mc') || '',
+    tr: params.get('tr') || '',
   };
 }
 
-/**
- * Parse WiFi QR content
- * Format: WIFI:T:WPA;S:MyNetwork;P:MyPassword;H:false;;
- */
 function parseWiFiContent(wifiString: string) {
   const regex = /WIFI:T:([^;]*);S:([^;]*);P:([^;]*);H:([^;]*);/i;
   const match = wifiString.match(regex);
@@ -117,9 +100,6 @@ function parseWiFiContent(wifiString: string) {
   };
 }
 
-/**
- * Parse vCard content
- */
 function parseVCardContent(vcardString: string) {
   const lines = vcardString.split(/\r?\n/);
   const data: any = {};
@@ -140,4 +120,3 @@ function parseVCardContent(vcardString: string) {
 
   return data;
 }
-
