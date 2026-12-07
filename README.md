@@ -9,19 +9,35 @@
 
 **Point. Read. Check. Then act.**
 
-A QR and barcode scanner for Android and iOS that decodes on the device<br />
-and shows you what a code says before anything happens.
+A QR and barcode scanner that tells you what a code will do,<br />
+and what looks wrong with it, before you act. Decoding happens on your phone.
 
+[![Version 2.0.0](https://img.shields.io/badge/Version-2.0.0-C8F751?style=for-the-badge&labelColor=0B0C0F)](https://github.com/faizhussain7/GQR-GlobalQR/tags)
 [![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-0B0C0F?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev)
 [![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-0B0C0F?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactnative.dev)
 [![zxing-cpp 2.3.0](https://img.shields.io/badge/zxing--cpp-2.3.0-C8F751?style=for-the-badge&logo=cplusplus&logoColor=0B0C0F&labelColor=C8F751)](https://github.com/zxing-cpp/zxing-cpp)
 [![MIT License](https://img.shields.io/badge/License-MIT-0B0C0F?style=for-the-badge)](LICENSE)
 
-[Features](#features) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Scanner module](#scanner-module) · [Privacy](#privacy)
+[Check before you act](#check-before-you-act) · [Features](#features) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Scanner module](#scanner-module) · [Privacy](#privacy)
 
 </div>
 
 ---
+
+## Check before you act
+
+Every scan gets a plain verdict, with the reason, and it can be read aloud.
+
+| Verdict | Meaning | Examples |
+|---|---|---|
+| 🟢 **No warning signs** | Opens straight away | An ordinary website, a payee you have paid before |
+| 🟡 **Check first** | Held on the camera | A first-time payee, a shortened or unencrypted link, an open Wi-Fi network |
+| 🔴 **Stop and check** | Held on the camera | A known payee with a new UPI ID, a look-alike web address |
+
+**Swapped payment stickers.** GlobalQR remembers the UPI ID behind each name you pay. If the same name later shows a different ID, it warns you.
+
+> [!IMPORTANT]
+> Green means no warning signs were found, not that a code is safe. The payee memory only covers people whose payment you have opened from GlobalQR.
 
 ## Features
 
@@ -41,11 +57,10 @@ and shows you what a code says before anything happens.
 ### Understand
 - Each code is sorted by type and broken into readable fields
 - Tap any field to copy it, or share the raw content
-- Gives every code a plain verdict, with the reason, and can read it aloud
-- Warns when a payee you know shows up with a different UPI ID
-- Holds risky codes on the camera, with a coloured frame, before opening them
-- Shows your own code full screen at full brightness
-- Creates UPI, Wi-Fi, contact and link codes to share
+
+### Share
+- Create UPI, Wi-Fi, contact and link codes
+- **My code**: show yours full screen at full brightness
 
 </td>
 </tr>
@@ -63,7 +78,7 @@ and shows you what a code says before anything happens.
 ### Keep
 - The last 100 scans, saved on your device
 - Search, star, add notes and export to CSV
-- Light and dark themes, four app icons
+- Light and dark themes, four app icons, a short welcome screen
 
 </td>
 </tr>
@@ -74,7 +89,7 @@ and shows you what a code says before anything happens.
 | Code | What you see | What you can do |
 |---|---|---|
 | **UPI payment** | Payee, amount, UPI ID, note, reference | Set a missing amount and pick an installed UPI app |
-| **Link** | The full address | Open in the app or the system browser |
+| **Link** | The full address and any warnings | Open in the app or the system browser |
 | **Wi-Fi** | Network, password (hidden until revealed), security | Join the network or copy the password |
 | **Contact** (vCard) | Name, phone, email, organisation, website | Save, call or email |
 | **Location** | Place and coordinates | Open the map |
@@ -82,7 +97,7 @@ and shows you what a code says before anything happens.
 | **Email** | Recipient, subject, message | Write the email |
 | **Phone** | Number | Call |
 | **SMS** | Number and message | Send the message |
-| **Anything else** | The text as it is | Copy it |
+| **Barcode or text** | The content as it is | Copy it, or search a product number |
 
 **Formats:** QR, Micro QR, Data Matrix, Aztec, PDF417, Code 128, EAN-13, EAN-8, UPC-A and UPC-E.
 
@@ -108,7 +123,6 @@ npx expo run:ios --device
 | `npm run ios` | Builds and runs on iOS |
 | `npm run typecheck` | Checks TypeScript types |
 | `npm run lint` | Runs ESLint |
-| `npm test` | Tests parsing, link checks and payment links |
 
 > [!TIP]
 > After changing native settings in `app.json` or adding a native package, regenerate the native projects with `npx expo prebuild --clean`, then build again.
@@ -120,7 +134,10 @@ flowchart LR
     A[Camera frame] --> C[zxing-cpp]
     B[Saved photo] --> C
     C --> D[Parser]
-    D --> E[Result screen]
+    D --> V{Safety check}
+    V -->|warning signs| P[Preview on camera]
+    V -->|none| E[Result screen]
+    P --> E
     E --> F[Browser, payment, call, copy]
     E --> G[(History on device)]
 ```
@@ -159,6 +176,7 @@ Both return a list of `{ text, format }`.
 | Motion | Reanimated 4 |
 | Camera | react-native-vision-camera 4 |
 | Browser | react-native-webview |
+| Create and share | react-native-qrcode-svg, expo-sharing, expo-speech |
 | State | Zustand with AsyncStorage |
 
 ## Project structure
@@ -167,20 +185,20 @@ Both return a list of `{ text, format }`.
 app/                  Screens and routes
 src/
   components/         Camera scanner
-  features/           Scanner, result, history, browser, icons
-  store/              Scan and browser state
+  features/           Scanner, result, history, create, my code, browser, icons, intro
+  store/              Scan, browser and preference state
   ui/                 Design system
-  utils/              Code parsing and UPI
+  utils/              Parsing, safety checks and payment links
 modules/zxing/        Native scanner module
-modules/device/       Native actions: payment apps, Wi-Fi, contacts, calendar, Android quick settings tile
+modules/device/       Native actions: payment apps, Wi-Fi, contacts, calendar, brightness, tiles
 assets/logos/         Four logo variants
 ```
 
 ## Privacy
 
-- Codes are decoded on your device.
-- Scan history, bookmarks and browsing history are stored on your device.
-- The app uses the network when you browse.
+- Codes are decoded and checked on your device.
+- Scan history, payees, your own code, bookmarks and browsing history are stored on your device.
+- The app uses the network when you browse or search for a product.
 
 ## Icons
 
@@ -200,7 +218,7 @@ GlobalQR is in active development.
 
 - The iOS build has not been verified yet.
 - The browser has a single tab.
-- Sharing an image to GlobalQR and the quick settings tile are Android only.
+- Sharing an image to GlobalQR and the **Scan code** and **My code** quick settings tiles are Android only.
 - On iOS, only BHIM, CRED, Google Pay, Paytm and PhonePe are detected, and joining Wi-Fi needs the Hotspot Configuration capability.
 
 ## Contributing
