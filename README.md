@@ -12,7 +12,7 @@
 A QR and barcode scanner that tells you what a code will do,<br />
 and what looks wrong with it, before you act. Decoding happens on your phone.
 
-[![Version 2.0.0](https://img.shields.io/badge/Version-2.0.0-C8F751?style=for-the-badge&labelColor=0B0C0F)](https://github.com/faizhussain7/GQR-GlobalQR/tags)
+[![Version 2.0.1](https://img.shields.io/badge/Version-2.0.1-C8F751?style=for-the-badge&labelColor=0B0C0F)](https://github.com/faizhussain7/GQR-GlobalQR/tags)
 [![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-0B0C0F?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev)
 [![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-0B0C0F?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactnative.dev)
 [![zxing-cpp 2.3.0](https://img.shields.io/badge/zxing--cpp-2.3.0-C8F751?style=for-the-badge&logo=cplusplus&logoColor=0B0C0F&labelColor=C8F751)](https://github.com/zxing-cpp/zxing-cpp)
