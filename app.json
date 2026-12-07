@@ -29,6 +29,13 @@
       "permissions": [
         "android.permission.CAMERA"
       ],
+      "intentFilters": [
+        {
+          "action": "SEND",
+          "category": ["DEFAULT"],
+          "data": [{ "mimeType": "image/*" }]
+        }
+      ],
       "predictiveBackGestureEnabled": false,
       "package": "com.faizhussain7.globalqr"
     },
