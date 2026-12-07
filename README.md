@@ -169,7 +169,7 @@ src/
   ui/                 Design system
   utils/              Code parsing and UPI
 modules/zxing/        Native scanner module
-modules/device/       Android actions: UPI apps, Wi-Fi, contacts, calendar, quick settings tile
+modules/device/       Native actions: payment apps, Wi-Fi, contacts, calendar, Android quick settings tile
 assets/logos/         Four logo variants
 ```
 
@@ -197,7 +197,8 @@ GlobalQR is in active development.
 
 - The iOS build has not been verified yet.
 - The browser has a single tab.
-- Joining Wi-Fi, saving contacts and events, listing UPI apps and sharing images in are Android only.
+- Sharing an image to GlobalQR and the quick settings tile are Android only.
+- On iOS, only BHIM, CRED, Google Pay, Paytm and PhonePe are detected, and joining Wi-Fi needs the Hotspot Configuration capability.
 
 ## Contributing
 

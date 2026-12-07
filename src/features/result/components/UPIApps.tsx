@@ -4,7 +4,7 @@ import { IndianRupee } from 'lucide-react-native'
 import { useEffect, useState } from 'react'
 import { Alert, Image } from 'react-native'
 import { device, type UpiApp } from '../../../../modules/device'
-import { Button, Card, Label, Muted, Row, Tappable } from '../../../ui/primitives'
+import { Button, Card, Label, Muted, Row, Tappable, TypeTile } from '../../../ui/primitives'
 
 const failed = () => Alert.alert('Cannot open this', 'The payment app could not be opened.')
 
@@ -50,7 +50,11 @@ export default function UPIApps({ url, onPay }: { url: string; onPay: () => void
               device?.payWith(url, app.packageName).catch(failed)
             }}
           >
-            <Image source={{ uri: app.icon }} style={{ width: 52, height: 52 }} />
+            {app.icon ? (
+              <Image source={{ uri: app.icon }} style={{ width: 52, height: 52 }} />
+            ) : (
+              <TypeTile Icon={IndianRupee} tint="#7BE495" size={52} />
+            )}
             <Muted numberOfLines={1}>{app.name}</Muted>
           </Tappable>
         ))}

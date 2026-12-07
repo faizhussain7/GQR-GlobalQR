@@ -3,7 +3,7 @@ import { router as navigation, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { CalendarPlus, Copy, Eye, EyeOff, ExternalLink, Globe, Mail, MapPin, MessageSquare, Phone, ScanLine, Search, Share2, UserPlus, Wifi } from 'lucide-react-native'
 import { useState } from 'react'
-import { Alert, Platform, Share } from 'react-native'
+import { Alert, Share } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { device } from '../../../../modules/device'
@@ -84,7 +84,7 @@ async function joinWifi(data: Record<string, any>) {
 }
 
 function actions({ type, data, raw }: ParsedQRData) {
-  const android = Platform.OS === 'android' && device != null
+  const native = device != null
   switch (type) {
     case 'URL': {
       const label = checkLink(data.url).length ? 'Open anyway' : 'Open link'
@@ -97,14 +97,14 @@ function actions({ type, data, raw }: ParsedQRData) {
     }
     case 'WIFI':
       return [
-        ...(android && data.ssid ? [{ label: 'Join network', Icon: Wifi, run: () => joinWifi(data) }] : []),
+        ...(native && data.ssid ? [{ label: 'Join network', Icon: Wifi, run: () => joinWifi(data) }] : []),
         ...(data.password
           ? [{ label: 'Copy password', Icon: Copy, run: () => copy(data.password, 'Password copied') }]
           : []),
       ]
     case 'VCARD':
       return [
-        ...(android
+        ...(native
           ? [
               {
                 label: 'Save contact',
@@ -134,7 +134,7 @@ function actions({ type, data, raw }: ParsedQRData) {
     case 'GEO':
       return [{ label: 'Open map', Icon: MapPin, run: () => open(raw) }]
     case 'EVENT':
-      return android && data.start
+      return native && data.start
         ? [
             {
               label: 'Add to calendar',
