@@ -20,6 +20,7 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Screen name="result" />
           <Stack.Screen name="history" />
+          <Stack.Screen name="icons" />
         </Stack>
       </TamaguiProvider>
     </GestureHandlerRootView>

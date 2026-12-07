@@ -1,7 +1,6 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "baseUrl": ".",
     "strict": true,
     "noImplicitAny": true,
     "strictNullChecks": true,
@@ -23,4 +22,4 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "paths": {
-      "@/*": ["./*"],      "@components/*": ["src/components/*"],      "@features/*": ["src/features/*"],      "@hooks/*": ["src/hooks/*"],      "@lib/*": ["src/lib/*"],      "@native/*": ["src/native/*"],      "@services/*": ["src/services/*"],      "@store/*": ["src/store/*"],      "@theme/*": ["src/theme/*"],      "@types/*": ["src/types/*"],      "@utils/*": ["src/utils/*"]    }  },  "include": [    "**/*.ts",    "**/*.tsx",    ".expo/types*.ts",    "expo-env.d.ts",    "tamagui.config.ts"  ],  "exclude": ["node_modules", "cpp"]}
+      "@/*": ["./*"],      "@components/*": ["./src/components/*"],      "@features/*": ["./src/features/*"],      "@hooks/*": ["./src/hooks/*"],      "@lib/*": ["./src/lib/*"],      "@native/*": ["./src/native/*"],      "@services/*": ["./src/services/*"],      "@store/*": ["./src/store/*"],      "@theme/*": ["./src/theme/*"],      "@types/*": ["./src/types/*"],      "@utils/*": ["./src/utils/*"]    }  },  "include": [    "**/*.ts",    "**/*.tsx",    ".expo/types*.ts",    "expo-env.d.ts",    "tamagui.config.ts"  ],  "exclude": ["node_modules", "cpp"]}

@@ -2,8 +2,8 @@
 
 > Universal QR Scanner with C++ native modules
 
-[![Expo](https://img.shields.io/badge/Expo-58.0.23-000020?style=flat-square&logo=expo)](https://expo.dev)
-[![React Native](https://img.shields.io/badge/React_Native-0.81.5-61DAFB?style=flat-square&logo=react)](https://reactnative.dev)
+[![Expo](https://img.shields.io/badge/Expo-58-000020?style=flat-square&logo=expo)](https://expo.dev)
+[![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?style=flat-square&logo=react)](https://reactnative.dev)
 [![Tamagui](https://img.shields.io/badge/Tamagui-3.2.1-FF6B35?style=flat-square&logo=tamagui)](https://tamagui.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-blue?style=flat-square)]()
@@ -34,13 +34,13 @@ GlobalQR is a high-performance QR scanner built with Expo and React Native. It s
 
 | Layer | Technology | Version |
 |-------|------------|---------|
-| Framework | Expo | 58.0.23 |
-| Runtime | React Native | 0.81.5 |
+| Framework | Expo | 58 |
+| Runtime | React Native | 0.88 |
 | UI | Tamagui | 3.2.1 |
 | Native | C++ with JSI & TurboModules | Custom |
 | Camera | react-native-vision-camera | 4.7.2 |
 | State | Zustand | 5.0.2 |
-| Animations | Moti + Reanimated | 0.30.0 + 3.15.0 |
+| Animations | Moti + Reanimated | 0.30.0 + 4.7 |
 
 ## Logos
 
@@ -51,7 +51,7 @@ GlobalQR is a high-performance QR scanner built with Expo and React Native. It s
 | `3-code-g` | G holding a QR pattern |
 | `4-pattern-g` | G built from QR squares |
 
-Each folder has SVG masters and PNGs for the app icon (light, dark, tinted), Android adaptive icon, splash screen and favicon. To switch logos, replace `1-code-q` in `app.json` with another folder name, then rebuild the app.
+Each folder has SVG masters and PNGs for the app icon (light, dark, tinted), Android adaptive icon, splash screen and favicon. Users can switch the app icon in the app: tap the palette button on the scanner screen. This needs a development or production build (not Expo Go).
 
 ## Installation
 

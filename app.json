@@ -7,7 +7,6 @@
     "icon": "./assets/logos/1-code-q/icon.png",
     "scheme": "globalqr",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.faizhussain7.globalqr",
@@ -34,7 +33,6 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.faizhussain7.globalqr"
     },
@@ -63,6 +61,51 @@
           "cameraPermissionText": "GlobalQR needs access to your Camera to scan QR codes.",
           "enableCodeScanner": true
         }
+      ],
+      "expo-web-browser",
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "PatternQ",
+            "ios": {
+              "light": "./assets/logos/2-pattern-q/icon.png",
+              "dark": "./assets/logos/2-pattern-q/icon-dark.png",
+              "tinted": "./assets/logos/2-pattern-q/icon-tinted.png"
+            },
+            "android": {
+              "foregroundImage": "./assets/logos/2-pattern-q/adaptive-foreground.png",
+              "backgroundColor": "#ffffff",
+              "monochromeImage": "./assets/logos/2-pattern-q/adaptive-monochrome.png"
+            }
+          },
+          {
+            "name": "CodeG",
+            "ios": {
+              "light": "./assets/logos/3-code-g/icon.png",
+              "dark": "./assets/logos/3-code-g/icon-dark.png",
+              "tinted": "./assets/logos/3-code-g/icon-tinted.png"
+            },
+            "android": {
+              "foregroundImage": "./assets/logos/3-code-g/adaptive-foreground.png",
+              "backgroundColor": "#ffffff",
+              "monochromeImage": "./assets/logos/3-code-g/adaptive-monochrome.png"
+            }
+          },
+          {
+            "name": "PatternG",
+            "ios": {
+              "light": "./assets/logos/4-pattern-g/icon.png",
+              "dark": "./assets/logos/4-pattern-g/icon-dark.png",
+              "tinted": "./assets/logos/4-pattern-g/icon-tinted.png"
+            },
+            "android": {
+              "foregroundImage": "./assets/logos/4-pattern-g/adaptive-foreground.png",
+              "backgroundColor": "#ffffff",
+              "monochromeImage": "./assets/logos/4-pattern-g/adaptive-monochrome.png"
+            }
+          }
+        ]
       ]
     ],
     "experiments": {

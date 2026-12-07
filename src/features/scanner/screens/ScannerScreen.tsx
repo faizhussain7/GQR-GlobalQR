@@ -6,7 +6,7 @@ import { parseQRCodeContent } from '../../../utils/qrParser'
 import { YStack, XStack, Text } from 'tamagui'
 import { useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { QrCode, Scan, History } from 'lucide-react-native'
+import { QrCode, Scan, History, Palette } from 'lucide-react-native'
 import { MotiView } from 'moti'
 import { useEffect } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -66,12 +66,20 @@ export default function ScannerScreen() {
               </YStack>
             </XStack>
             
-            <Button
-              variant="ghost"
-              size="sm"
-              onPress={handleHistoryPress}
-              leftIcon={<History size={18} color="$accentBlue" />}
-            />
+            <XStack>
+              <Button
+                variant="ghost"
+                size="sm"
+                onPress={() => router.push('/icons')}
+                leftIcon={<Palette size={18} color="$accentBlue" />}
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                onPress={handleHistoryPress}
+                leftIcon={<History size={18} color="$accentBlue" />}
+              />
+            </XStack>
           </XStack>
         </Card>
       </MotiView>
