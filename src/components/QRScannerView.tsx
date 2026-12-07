@@ -188,7 +188,10 @@ export default function QRScannerView({
       if (now - (state.lastScanAt ?? 0) < SCAN_INTERVAL_MS) return
       state.lastScanAt = now
       const found = scanFrame(frame)
-      if (found.length) onValues(found.map((code) => code.text))
+      if (!found.length) return
+      const texts: string[] = []
+      for (let i = 0; i < found.length; i++) texts.push(found[i].text)
+      onValues(texts)
     },
     [onValues]
   )
