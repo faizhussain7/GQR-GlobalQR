@@ -12,7 +12,10 @@ GlobalQR is a high-performance QR scanner built with Expo and React Native. It s
 
 <div align="center">
 
-<img src="./assets/logo.svg" alt="GlobalQR Logo" width="200" height="200" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/logos/1-code-q/logo-dark.svg" />
+  <img src="./assets/logos/1-code-q/logo.svg" alt="GlobalQR Logo" width="200" height="200" />
+</picture>
 
 </div>
 
@@ -39,16 +42,16 @@ GlobalQR is a high-performance QR scanner built with Expo and React Native. It s
 | State | Zustand | 5.0.2 |
 | Animations | Moti + Reanimated | 0.30.0 + 3.15.0 |
 
-## Brand Identity
+## Logos
 
-GlobalQR features a professional brand identity system:
+| Folder in `assets/logos/` | Design |
+|---|---|
+| `1-code-q` (default) | Q holding a QR pattern |
+| `2-pattern-q` | Q built from QR squares |
+| `3-code-g` | G holding a QR pattern |
+| `4-pattern-g` | G built from QR squares |
 
-- **Logo**: Concentric QR-inspired geometry with central scanning eye
-- **Colors**: Blue (#1e40af) to Green (#059669) gradient
-- **Typography**: Inter font family
-- **Variants**: Light mode, Dark mode, Favicon
-
-See [assets/logo-design.md](assets/logo-design.md) for complete brand guidelines.
+Each folder has SVG masters and PNGs for the app icon (light, dark, tinted), Android adaptive icon, splash screen and favicon. To switch logos, replace `1-code-q` in `app.json` with another folder name, then rebuild the app.
 
 ## Installation
 

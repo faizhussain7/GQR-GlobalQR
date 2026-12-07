@@ -4,7 +4,7 @@
     "slug": "globalqr",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/logo.svg",
+    "icon": "./assets/logos/1-code-q/icon.png",
     "scheme": "globalqr",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -15,14 +15,18 @@
         "NSCameraUsageDescription": "GlobalQR needs access to your Camera to scan QR codes and barcodes.",
         "NSPhotoLibraryUsageDescription": "GlobalQR needs access to your Photos to scan QR codes from images.",
         "NSMicrophoneUsageDescription": "This app does not use the microphone."
+      },
+      "icon": {
+        "light": "./assets/logos/1-code-q/icon.png",
+        "dark": "./assets/logos/1-code-q/icon-dark.png",
+        "tinted": "./assets/logos/1-code-q/icon-tinted.png"
       }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#1e293b",
-        "foregroundImage": "./assets/logo.svg",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#ffffff",
+        "foregroundImage": "./assets/logos/1-code-q/adaptive-foreground.png",
+        "monochromeImage": "./assets/logos/1-code-q/adaptive-monochrome.png"
       },
       "permissions": [
         "CAMERA",
@@ -36,18 +40,19 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/logo.svg"
+      "favicon": "./assets/logos/1-code-q/favicon.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/logo.svg",
+          "image": "./assets/logos/1-code-q/splash.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#040711",
+          "backgroundColor": "#ffffff",
           "dark": {
+            "image": "./assets/logos/1-code-q/splash-dark.png",
             "backgroundColor": "#040711"
           }
         }
