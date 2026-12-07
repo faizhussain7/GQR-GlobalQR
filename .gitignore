@@ -45,3 +45,5 @@ app-example
 # Temporary skills collection (third-party)
 skills/
 .githooks/
+MASTER_PLAN.md
+prompt.md

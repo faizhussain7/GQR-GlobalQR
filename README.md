@@ -4,7 +4,7 @@
 
 <img src="./assets/logo.png" alt="GlobalQR Logo" width="200" height="200" />
 
-**Scan Any QR Code, Anywhere, Anytime**
+**Scan any QR code, anywhere, anytime**
 
 [![Expo](https://img.shields.io/badge/Expo-58.0.23-000020?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev)
 [![React Native](https://img.shields.io/badge/React_Native-0.81.5-61DAFB?style=for-the-badge&logo=react&logoColor=white)](https://reactnative.dev)
@@ -13,23 +13,24 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-blue?style=for-the-badge)]()
 
-**GlobalQR** is a next-generation, high-performance QR scanner application that intelligently detects, decodes, and processes QR codes of all types with lightning speed and precision.
+GlobalQR is a high-performance QR scanner that detects and decodes all QR code types with speed and precision.
 
 </div>
 
+GlobalQR is a universal QR scanner built with Expo, React Native, and Tamagui. It supports all major QR code types including UPI payments, URLs, WiFi networks, vCards, emails, phone numbers, SMS, and plain text. The app features C++ native modules for lightning-fast QR decoding using ZXing and OpenCV for image processing.
+
 ---
 
-## Table of Contents
+## Table of contents
 
 - [GlobalQR - Universal QR Scanner](#globalqr---universal-qr-scanner)
-- [Table of Contents](#table-of-contents)
 - [Features](#-features)
-- [Tech Stack](#-tech-stack)
+- [Tech stack](#-tech-stack)
 - [Installation](#-installation)
 - [Usage](#-usage)
-- [Project Structure](#-project-structure)
+- [Project structure](#-project-structure)
 - [Configuration](#-configuration)
-- [Native Modules](#-native-modules)
+- [Native modules](#-native-modules)
 - [Contributing](#-contributing)
 - [License](#-license)
 - [Acknowledgments](#-acknowledgments)
@@ -38,9 +39,9 @@
 
 ## Features
 
-### Universal QR Code Support
+### QR code support
 
-GlobalQR supports all major QR code types with intelligent classification:
+GlobalQR supports all major QR code types with automatic classification:
 
 | Type | Description | Actions |
 |------|-------------|---------|
@@ -53,42 +54,42 @@ GlobalQR supports all major QR code types with intelligent classification:
 | **SMS** | Text messages | Send SMS, Copy |
 | **Text** | Plain text | Copy, Share |
 
-### Performance Features
+### Performance
 
-- **Lightning Fast**: C++ native modules with ZXing for <50ms QR decoding
-- **Real-time Processing**: Frame-by-frame scanning with vision camera
-- **Optimized**: OpenCV-powered image enhancement for better detection
-- **Efficient**: Minimal memory footprint and battery usage
+- C++ native modules with ZXing for <50ms QR decoding
+- Frame-by-frame scanning with vision camera
+- OpenCV-powered image processing for better detection
+- Minimal memory footprint and battery usage
 
-### UI/UX Features
+### UI/UX
 
-- **Modern Design**: Tamagui-based UI with custom GQR color tokens
-- **Tailwind Compatible**: Seamless migration from Tailwind/NativeWind
-- **Theming**: Automatic light/dark mode with custom themes
-- **Animations**: Smooth Moti animations throughout
-- **Haptics**: Tactile feedback on all interactions
-- **Responsive**: Works on all screen sizes and orientations
+- Tamagui-based UI with custom GQR color tokens
+- Tailwind compatible
+- Automatic light/dark mode
+- Smooth Moti animations
+- Haptic feedback on all interactions
+- Works on all screen sizes and orientations
 
-### Smart Features
+### Smart features
 
-- **Scan History**: Track all your scans with timestamps
-- **Quick Actions**: Context-aware actions for each QR type
-- **One-tap Copy**: Instantly copy any QR content
-- **Offline Mode**: No internet required for scanning
-- **Permission Management**: Graceful handling of camera permissions
+- Scan history with timestamps
+- Context-aware actions for each QR type
+- One-tap copy for any QR content
+- Offline scanning (no internet required)
+- Graceful camera permission handling
 
 ---
 
-## Tech Stack
+## Tech stack
 
-### Core Framework
+### Core framework
 
 | Layer | Technology | Version | Purpose |
 |-------|------------|---------|---------|
-| **Framework** | Expo | 58.0.23 | Cross-platform development |
-| **Runtime** | React Native | 0.81.5 | Native app runtime |
-| **Language** | TypeScript | 5.9.2 | Type-safe development |
-| **React** | React | 19.1.0 | UI library |
+| Framework | Expo | 58.0.23 | Cross-platform development |
+| Runtime | React Native | 0.81.5 | Native app runtime |
+| Language | TypeScript | 5.9.2 | Type-safe development |
+| React | React | 19.1.0 | UI library |
 
 ### Navigation
 
@@ -97,16 +98,16 @@ GlobalQR supports all major QR code types with intelligent classification:
 | Expo Router | 58.0.0 | File-based routing |
 | React Navigation | 7.x | Navigation infrastructure |
 
-### Camera & Scanning
+### Camera and scanning
 
 | Library | Version | Purpose |
 |---------|---------|---------|
 | react-native-vision-camera | 4.7.2 | High-performance camera |
-| C++ Native Modules | Custom | QR decoding & image processing |
+| C++ Native Modules | Custom | QR decoding and image processing |
 | ZXing | Latest | QR code decoding |
 | OpenCV | Latest | Image processing |
 
-### UI & Styling
+### UI and styling
 
 | Library | Version | Purpose |
 |---------|---------|---------|
@@ -116,14 +117,14 @@ GlobalQR supports all major QR code types with intelligent classification:
 | lucide-react-native | 0.468.0 | Icon library |
 | expo-linear-gradient | 15.0.7 | Gradient backgrounds |
 
-### State Management
+### State management
 
 | Library | Version | Purpose |
 |---------|---------|---------|
 | Zustand | 5.0.2 | State management |
 | AsyncStorage | 2.2.0 | Local storage |
 
-### Native Modules Architecture
+### Native modules architecture
 
 | Technology | Purpose |
 |------------|---------|
@@ -146,7 +147,7 @@ GlobalQR supports all major QR code types with intelligent classification:
 - Android NDK (for native modules)
 - CMake 3.10+
 
-### Quick Start
+### Quick start
 
 ```bash
 # Clone the repository
@@ -166,7 +167,7 @@ npx expo run:android
 npx expo run:ios
 ```
 
-### Native Modules Setup
+### Native modules setup
 
 To build the C++ native modules:
 
@@ -183,7 +184,7 @@ cmake --build build
 # The built libraries will be in build/lib/
 ```
 
-### Environment Variables
+### Environment variables
 
 Create a `.env` file in the project root:
 
@@ -197,7 +198,7 @@ EXPO_PUBLIC_CAMERA_PERMISSION_REQUIRED=true
 
 ## Usage
 
-### Running the App
+### Running the app
 
 ```bash
 # Start development server
@@ -209,7 +210,7 @@ npx expo run:android
 npx expo run:ios
 ```
 
-### Building for Production
+### Building for production
 
 ```bash
 # Build Android APK
@@ -219,7 +220,7 @@ eas build -p android --profile preview
 eas build -p ios --profile preview
 ```
 
-### Using Native Modules
+### Using native modules
 
 The native modules are automatically linked. To use them:
 
@@ -235,7 +236,7 @@ const result = await QRScanner.scanFromCameraFrame(frameData, width, height)
 
 ---
 
-## Project Structure
+## Project structure
 
 ```
 gqr-globalqr/
@@ -372,7 +373,7 @@ GlobalQR uses a custom color system for different QR types:
 
 ---
 
-## Native Modules
+## Native modules
 
 ### QR Scanner Module
 
@@ -391,7 +392,7 @@ GlobalQR uses a custom color system for different QR types:
 **Purpose**: Advanced image processing using OpenCV
 
 **Methods**:
-- `enhanceQR(imageData, width, height, format)` - Enhance for QR detection
+- `enhanceQR(imageData, width, height, format)` - Improve QR detection
 - `convertToGrayscale(imageData, width, height, format)` - Convert to grayscale
 - `applyThreshold(imageData, width, height, format, threshold)` - Apply binary threshold
 
@@ -408,7 +409,7 @@ GlobalQR uses a custom color system for different QR types:
 
 Contributions are welcome! Please follow these steps:
 
-### Setting Up
+### Setting up
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
@@ -416,7 +417,7 @@ Contributions are welcome! Please follow these steps:
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
-### Code Style
+### Code style
 
 - Use TypeScript with strict mode
 - Follow ESLint rules
@@ -425,7 +426,7 @@ Contributions are welcome! Please follow these steps:
 - Add tests for new features
 - Update documentation
 
-### Pull Request Template
+### Pull request template
 
 ```markdown
 ## Description
