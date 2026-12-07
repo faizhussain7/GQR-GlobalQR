@@ -22,7 +22,7 @@
 
 2. **QR Classification Logic**
 
-   - If starts with `upi://pay?`, classify as **UPI Payment QR**
+   - If starts with `upi:
    - Else if it’s a **URL**, **Wi-Fi**, **vCard**, or **Text**, detect accordingly using regex + parsing utils.
    - Create a modular utility: `parseQRCodeContent(content: string)` → returns `{ type, data }`
 
@@ -30,8 +30,8 @@
 
    - Parse parameters: `pa`, `pn`, `am`, `tn`, `cu`, etc.
    - Show UPI info in a neat card (Payee Name, Amount, Notes).
-   - Suggest popular UPI apps with clickable buttons (deep link into `upi://` intent).
-   - Example: open via `Linking.openURL('upi://pay?...')`
+   - Suggest popular UPI apps with clickable buttons (deep link into `upi:
+   - Example: open via `Linking.openURL('upi:
 
 4. **UI / UX**
 

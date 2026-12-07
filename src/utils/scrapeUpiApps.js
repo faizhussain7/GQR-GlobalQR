@@ -52,7 +52,7 @@ async function fetchNpcNames() {
 
   try {
     const html = await fetchText(
-      "https://www.npci.org.in/what-we-do/upi/live-members"
+      "https:
     );
     const list = [...html.matchAll(/<li[^>]*>(.*?)<\/li>/g)]
       .map((m) => m[1].replace(/<[^>]+>/g, "").trim())
@@ -67,7 +67,7 @@ async function fetchNpcNames() {
 
 async function searchPlay(appName) {
   try {
-    const searchUrl = `https://play.google.com/store/search?q=${encodeURIComponent(
+    const searchUrl = `https:
       appName
     )}&c=apps&hl=en`;
 
@@ -83,8 +83,8 @@ async function searchPlay(appName) {
     );
     const icon = iconMatch ? iconMatch[0] : "";
 
-    const playStoreUrl = `https://play.google.com/store/apps/details?id=${packageName}`;
-    const intentUrl = `intent://${packageName}/#Intent;scheme=package;end`;
+    const playStoreUrl = `https:
+    const intentUrl = `intent:
 
     return {
       packageName,

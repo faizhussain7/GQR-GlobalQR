@@ -12,7 +12,7 @@ interface ScanStore {
   scanHistory: ScanHistoryItem[];
   isScanning: boolean;
 
-  // Actions
+  
   setCurrentScan: (scan: ParsedQRData | null) => void;
   addToHistory: (scan: ParsedQRData) => Promise<void>;
   loadHistory: () => Promise<void>;
@@ -40,13 +40,13 @@ export const useScanStore = create<ScanStore>((set, get) => ({
 
     const currentHistory = get().scanHistory;
 
-    // Check if this exact content was already scanned recently (within 5 seconds)
+    
     const recentDuplicate = currentHistory.find(
       (item) => item.raw === scan.raw && Date.now() - item.timestamp < 5000
     );
 
     if (recentDuplicate) {
-      return; // Don't add duplicates
+      return; 
     }
 
     const newHistory = [historyItem, ...currentHistory].slice(
