@@ -1,42 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="qrGradientDark" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#3b82f6" />
-      <stop offset="50%" stop-color="#10b981" />
-      <stop offset="100%" stop-color="#06b6d4" />
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#10b981"/>
     </linearGradient>
-    <radialGradient id="glowDark" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.8" />
-      <stop offset="100%" stop-color="#34d399" stop-opacity="0.1" />
-    </radialGradient>
-    <filter id="glowFilterDark" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="12" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
   </defs>
   
-  <circle cx="128" cy="128" r="110" fill="url(#glowDark)" opacity="0.3" />
+  <rect x="48" y="48" width="160" height="160" rx="24" fill="none" stroke="url(#grad)" stroke-width="16"/>
   
-  <rect x="48" y="48" width="160" height="160" rx="32" fill="none" stroke="url(#qrGradientDark)" stroke-width="4" />
+  <rect x="80" y="80" width="96" height="96" rx="12" fill="none" stroke="url(#grad)" stroke-width="12"/>
   
-  <rect x="64" y="64" width="40" height="40" fill="url(#qrGradientDark)" rx="8" />
-  <rect x="152" y="64" width="40" height="40" fill="url(#qrGradientDark)" rx="8" />
-  <rect x="64" y="152" width="40" height="40" fill="url(#qrGradientDark)" rx="8" />
+  <circle cx="128" cy="128" r="32" fill="url(#grad)"/>
   
-  <rect x="96" y="96" width="24" height="24" fill="url(#qrGradientDark)" rx="4" />
-  <rect x="104" y="104" width="48" height="48" fill="none" stroke="url(#qrGradientDark)" stroke-width="3" rx="8" />
-  
-  <circle cx="128" cy="128" r="32" fill="none" stroke="url(#qrGradientDark)" stroke-width="5" />
-  <circle cx="128" cy="128" r="20" fill="url(#qrGradientDark)" opacity="0.9" />
-  
-  <line x1="100" y1="128" x2="120" y2="128" stroke="url(#qrGradientDark)" stroke-width="3" stroke-linecap="round" />
-  <line x1="136" y1="128" x2="156" y2="128" stroke="url(#qrGradientDark)" stroke-width="3" stroke-linecap="round" />
-  
-  <circle cx="64" cy="64" r="6" fill="url(#qrGradientDark)" opacity="0.7" filter="url(#glowFilterDark)" />
-  <circle cx="192" cy="64" r="6" fill="url(#qrGradientDark)" opacity="0.7" filter="url(#glowFilterDark)" />
-  <circle cx="64" cy="192" r="6" fill="url(#qrGradientDark)" opacity="0.7" filter="url(#glowFilterDark)" />
-  <circle cx="192" cy="192" r="6" fill="url(#qrGradientDark)" opacity="0.7" filter="url(#glowFilterDark)" />
-  
-  <text x="128" y="230" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="24" font-weight="700" fill="#f1f5f9" text-anchor="middle" letter-spacing="0.5">GlobalQR</text>
+  <text x="128" y="220" font-family="Inter, -apple-system, sans-serif" font-size="28" font-weight="700" fill="#f1f5f9" text-anchor="middle">GlobalQR</text>
 </svg>
