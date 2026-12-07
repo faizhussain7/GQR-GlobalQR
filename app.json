@@ -12,8 +12,7 @@
       "bundleIdentifier": "com.faizhussain7.globalqr",
       "infoPlist": {
         "NSCameraUsageDescription": "GlobalQR needs access to your Camera to scan QR codes and barcodes.",
-        "NSPhotoLibraryUsageDescription": "GlobalQR needs access to your Photos to scan QR codes from images.",
-        "NSMicrophoneUsageDescription": "This app does not use the microphone."
+        "NSPhotoLibraryUsageDescription": "GlobalQR needs access to your Photos to scan QR codes from images."
       },
       "icon": {
         "light": "./assets/logos/1-code-q/icon.png",
@@ -28,10 +27,7 @@
         "monochromeImage": "./assets/logos/1-code-q/adaptive-monochrome.png"
       },
       "permissions": [
-        "CAMERA",
-        "android.permission.CAMERA",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.CAMERA"
       ],
       "predictiveBackGestureEnabled": false,
       "package": "com.faizhussain7.globalqr"
@@ -112,7 +108,7 @@
         "expo-image-picker",
         {
           "photosPermission": "GlobalQR needs access to your Photos to scan QR codes from images.",
-          "cameraPermission": false,
+          "cameraPermission": "GlobalQR needs access to your Camera to scan QR codes.",
           "microphonePermission": false
         }
       ]
