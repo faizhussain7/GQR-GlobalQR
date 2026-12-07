@@ -1,114 +1,202 @@
-# GlobalQR
-
-> Universal QR scanner powered by zxing-cpp
-
-[![Expo](https://img.shields.io/badge/Expo-58-000020?style=flat-square&logo=expo)](https://expo.dev)
-[![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?style=flat-square&logo=react)](https://reactnative.dev)
-[![Tamagui](https://img.shields.io/badge/Tamagui-3.2.1-FF6B35?style=flat-square&logo=tamagui)](https://tamagui.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-blue?style=flat-square)]()
-
-GlobalQR is a high-performance QR scanner built with Expo and React Native. Codes are decoded natively with zxing-cpp on Android and iOS.
-
 <div align="center">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/logos/1-code-q/logo-dark.svg" />
-  <img src="./assets/logos/1-code-q/logo.svg" alt="GlobalQR Logo" width="200" height="200" />
+  <img src="./assets/logos/1-code-q/logo.svg" alt="GlobalQR" width="168" />
 </picture>
+
+# GlobalQR
+
+**Point. Read. Check. Then act.**
+
+A QR and barcode scanner for Android and iOS that decodes on the device<br />
+and shows you what a code says before anything happens.
+
+[![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-0B0C0F?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev)
+[![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-0B0C0F?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactnative.dev)
+[![zxing-cpp 2.3.0](https://img.shields.io/badge/zxing--cpp-2.3.0-C8F751?style=for-the-badge&logo=cplusplus&logoColor=0B0C0F&labelColor=C8F751)](https://github.com/zxing-cpp/zxing-cpp)
+[![MIT License](https://img.shields.io/badge/License-MIT-0B0C0F?style=for-the-badge)](LICENSE)
+
+[Features](#features) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Scanner module](#scanner-module) · [Privacy](#privacy)
 
 </div>
 
+---
+
 ## Features
 
-- Scan all QR code types (UPI, URL, WiFi, vCard, Email, Phone, SMS, Text)
-- Native zxing-cpp decoding from the camera or a saved photo
-- Built-in browser with bookmarks, history and privacy settings
-- Tamagui 3 design system with custom light and dark themes
-- Light and dark mode support
-- Scan history with timestamps
-- Offline scanning
-- Haptic feedback
-- Smooth animations
+<table>
+<tr>
+<td width="50%" valign="top">
 
-## Tech Stack
+### Scan
+- Live camera scanning with torch and haptic feedback
+- Read a code from a saved photo
+- zxing-cpp decoding, including rotated and inverted codes
 
-| Layer | Technology | Version |
-|-------|------------|---------|
-| Framework | Expo | 58 |
-| Runtime | React Native | 0.88 |
-| UI | Tamagui | 3.2.1 |
-| Decoding | zxing-cpp (local Expo module) | 2.3.0 |
-| Camera | react-native-vision-camera | 4.7.2 |
-| State | Zustand | 5.0.2 |
-| Animations | Reanimated | 4.7 |
+</td>
+<td width="50%" valign="top">
 
-## Logos
+### Understand
+- Each code is sorted by type and broken into readable fields
+- Tap any field to copy it, or share the raw content
+- Links are shown in full before you open them
 
-| Folder in `assets/logos/` | Design |
-|---|---|
-| `1-code-q` (default) | Q holding a QR pattern |
-| `2-pattern-q` | Q built from QR squares |
-| `3-code-g` | G holding a QR pattern |
-| `4-pattern-g` | G built from QR squares |
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-Each folder has SVG masters and PNGs for the app icon (light, dark, tinted), Android adaptive icon, splash screen and favicon. Users can switch the app icon in the app: tap the shapes button on the scanner screen. This needs a development or production build (not Expo Go).
+### Browse
+- Built-in browser with bookmarks and history
+- Google, DuckDuckGo, Bing or Brave search
+- Private mode, JavaScript and cookie controls
 
-## Installation
+</td>
+<td width="50%" valign="top">
+
+### Keep
+- The last 100 scans, saved on your device
+- Filter by type, delete one or clear all
+- Light and dark themes, four app icons
+
+</td>
+</tr>
+</table>
+
+## What it reads
+
+| Code | What you see | What you can do |
+|---|---|---|
+| **UPI payment** | Payee, amount, UPI ID, note, reference | Pay with a UPI app |
+| **Link** | The full address | Open in the app or the system browser |
+| **Wi-Fi** | Network, password (hidden until revealed), security | Copy the password |
+| **Contact** (vCard) | Name, phone, email, organisation, website | Call or email |
+| **Email** | Recipient, subject, message | Write the email |
+| **Phone** | Number | Call |
+| **SMS** | Number and message | Send the message |
+| **Anything else** | The text as it is | Copy it |
+
+**Formats:** QR, Micro QR, Data Matrix, Aztec, PDF417, Code 128, EAN-13, EAN-8, UPC-A and UPC-E.
+
+## Quick start
+
+GlobalQR contains native code, so it needs a **development build**. It does not run in Expo Go.
+
+**You need:** Node.js (LTS), plus Android Studio for Android, or macOS with Xcode and CocoaPods for iOS.
 
 ```bash
 git clone https://github.com/faizhussain7/GQR-GlobalQR.git
 cd GQR-GlobalQR
 npm install
-npx expo start
+
+npx expo run:android --device
+npx expo run:ios --device
 ```
 
-## Usage
+| Script | Does |
+|---|---|
+| `npm start` | Starts Metro for an installed development build |
+| `npm run android` | Builds and runs on Android |
+| `npm run ios` | Builds and runs on iOS |
+| `npm run typecheck` | Checks TypeScript types |
+| `npm run lint` | Runs ESLint |
 
-```bash
-# Android
-npx expo run:android
+> [!TIP]
+> After changing native settings in `app.json` or adding a native package, regenerate the native projects with `npx expo prebuild --clean`, then build again.
 
-# iOS
-npx expo run:ios
+## How it works
+
+```mermaid
+flowchart LR
+    A[Camera frame] --> C[zxing-cpp]
+    B[Saved photo] --> C
+    C --> D[Parser]
+    D --> E[Result screen]
+    E --> F[Browser, payment, call, copy]
+    E --> G[(History on device)]
 ```
 
-## Native Modules
+Camera frames are read natively by a VisionCamera frame processor, at up to 8 frames per second. Only the decoded text reaches JavaScript.
 
-[`modules/zxing`](modules/zxing) is a local Expo module around [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp):
+## Scanner module
 
-- `scanFrame(frame)`: VisionCamera frame processor for live scanning
-- `decodeImage(uri)`: reads codes from a photo
+[`modules/zxing`](modules/zxing) is a local Expo module that wraps [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) for both platforms.
 
-It builds with the app. A development build is required (not Expo Go).
+```ts
+import { decodeImage, scanFrame } from './modules/zxing'
 
-## Project Structure
+const codes = await decodeImage(uri)
+
+const frameProcessor = useFrameProcessor((frame) => {
+  'worklet'
+  const codes = scanFrame(frame)
+}, [])
+```
+
+Both return a list of `{ text, format }`.
+
+| Platform | Language | zxing-cpp comes from |
+|---|---|---|
+| Android | Kotlin | Maven: `io.github.zxing-cpp:android` |
+| iOS | Swift and Objective-C++ | CocoaPods, using the [podspec in `vendor/`](modules/zxing/vendor/zxing-cpp.podspec) |
+
+## Built with
+
+| Area | Choice |
+|---|---|
+| App | Expo SDK 58, React Native 0.88, React 19, TypeScript |
+| Navigation | Expo Router with typed routes |
+| Interface | Tamagui 3, Space Grotesk, Lucide icons |
+| Motion | Reanimated 4 |
+| Camera | react-native-vision-camera 4 |
+| Browser | react-native-webview |
+| State | Zustand with AsyncStorage |
+
+## Project structure
 
 ```
-gqr-globalqr/
-├── app/                # Expo Router screens
-├── src/
-│   ├── components/     # Camera scanner
-│   ├── features/       # Scanner, result, history, browser, icons
-│   ├── store/          # Zustand stores
-│   ├── ui/             # Tamagui design system
-│   └── utils/          # QR parsing and UPI
-├── modules/zxing/      # Native zxing-cpp module
-└── assets/             # Logos
+app/                  Screens and routes
+src/
+  components/         Camera scanner
+  features/           Scanner, result, history, browser, icons
+  store/              Scan and browser state
+  ui/                 Design system
+  utils/              Code parsing and UPI
+modules/zxing/        Native scanner module
+assets/logos/         Four logo variants
 ```
+
+## Privacy
+
+- Codes are decoded on your device.
+- Scan history, bookmarks and browsing history are stored on your device.
+- The app does use the network when you browse, and to load UPI app icons.
+
+## Icons
+
+Pick the one you like from the shapes button on the scanner screen.
+
+<div align="center">
+
+| <img src="./assets/logos/1-code-q/icon.png" width="96" alt="Code Q icon" /> | <img src="./assets/logos/2-pattern-q/icon.png" width="96" alt="Pattern Q icon" /> | <img src="./assets/logos/3-code-g/icon.png" width="96" alt="Code G icon" /> | <img src="./assets/logos/4-pattern-g/icon.png" width="96" alt="Pattern G icon" /> |
+|:---:|:---:|:---:|:---:|
+| **Code Q** (default) | **Pattern Q** | **Code G** | **Pattern G** |
+
+</div>
+
+## Status
+
+GlobalQR is in active development.
+
+- The iOS build has not been verified yet.
+- The browser has a single tab.
+- Location (`geo:`) codes appear as plain text.
 
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Open a Pull Request
+Issues and pull requests are welcome. Fork the repository, create a branch, run `npm run typecheck`, and open a pull request that describes the change.
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
-
----
-
-Made with love by faizhussain7
+[MIT](LICENSE) © 2026 [faizhussain7](https://github.com/faizhussain7)
