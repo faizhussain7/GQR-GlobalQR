@@ -41,6 +41,8 @@ export default function RootLayout() {
           <Stack.Screen name="result" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="history" />
           <Stack.Screen name="icons" />
+          <Stack.Screen name="browser" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="browser-settings" />
         </Stack>
         <Toast />
       </TamaguiProvider>

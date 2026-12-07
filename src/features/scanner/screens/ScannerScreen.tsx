@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { StatusBar } from 'expo-status-bar'
-import { Flashlight, FlashlightOff, History, ImageUp, Shapes } from 'lucide-react-native'
+import { Flashlight, FlashlightOff, Globe, History, ImageUp, Shapes } from 'lucide-react-native'
 import { useCallback, useState } from 'react'
 import { Alert, Image } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -57,7 +57,10 @@ export default function ScannerScreen() {
           />
           <Label color="white">GlobalQR</Label>
         </Row>
-        <IconButton Icon={Shapes} label="Choose app icon" color="white" background={GLASS} onPress={() => router.push('/icons')} />
+        <Row gap={8}>
+          <IconButton Icon={Globe} label="Open browser" color="white" background={GLASS} onPress={() => router.push('/browser')} />
+          <IconButton Icon={Shapes} label="Choose app icon" color="white" background={GLASS} onPress={() => router.push('/icons')} />
+        </Row>
       </Row>
 
       <Row

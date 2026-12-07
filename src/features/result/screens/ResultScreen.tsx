@@ -1,11 +1,12 @@
 import * as Linking from 'expo-linking'
-import { useRouter } from 'expo-router'
+import { router as navigation, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { Copy, Eye, EyeOff, ExternalLink, Mail, MessageSquare, Phone, ScanLine, Share2 } from 'lucide-react-native'
+import { Copy, Eye, EyeOff, ExternalLink, Globe, Mail, MessageSquare, Phone, ScanLine, Share2 } from 'lucide-react-native'
 import { useState } from 'react'
 import { Alert, Share } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useBrowserStore } from '../../../store/useBrowserStore'
 import { useScanStore } from '../../../store/useScanStore'
 import { Header, useCollapsingHeader, useHeaderHeight } from '../../../ui/Header'
 import { usePalette } from '../../../ui/palette'
@@ -59,7 +60,16 @@ const open = (url: string) =>
 function actions({ type, data, raw }: ParsedQRData) {
   switch (type) {
     case 'URL':
-      return [{ label: 'Open link', Icon: ExternalLink, run: () => open(data.url) }]
+      return useBrowserStore.getState().settings.openLinksInApp
+        ? [
+            {
+              label: 'Open link',
+              Icon: Globe,
+              run: () => navigation.push({ pathname: '/browser', params: { url: data.url } }),
+            },
+            { label: 'System', Icon: ExternalLink, run: () => open(data.url) },
+          ]
+        : [{ label: 'Open link', Icon: ExternalLink, run: () => open(data.url) }]
     case 'WIFI':
       return data.password
         ? [{ label: 'Copy password', Icon: Copy, run: () => copy(data.password, 'Password copied') }]

@@ -23,6 +23,7 @@ GlobalQR is a high-performance QR scanner built with Expo and React Native. Code
 
 - Scan all QR code types (UPI, URL, WiFi, vCard, Email, Phone, SMS, Text)
 - Native zxing-cpp decoding from the camera or a saved photo
+- Built-in browser with bookmarks, history and privacy settings
 - Tamagui 3 design system with custom light and dark themes
 - Light and dark mode support
 - Scan history with timestamps
@@ -88,7 +89,7 @@ gqr-globalqr/
 ├── app/                # Expo Router screens
 ├── src/
 │   ├── components/     # Camera scanner
-│   ├── features/       # Scanner, result, history, icons
+│   ├── features/       # Scanner, result, history, browser, icons
 │   ├── store/          # Zustand stores
 │   ├── ui/             # Tamagui design system
 │   └── utils/          # QR parsing and UPI
