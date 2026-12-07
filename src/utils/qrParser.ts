@@ -1,4 +1,4 @@
-export type QRType = 'UPI' | 'URL' | 'WIFI' | 'VCARD' | 'EMAIL' | 'PHONE' | 'TEXT';
+export type QRType = 'UPI' | 'URL' | 'WIFI' | 'VCARD' | 'EMAIL' | 'PHONE' | 'SMS' | 'TEXT';
 
 export interface ParsedQRData {
   type: QRType;
@@ -45,7 +45,7 @@ export function parseQRCodeContent(content: string): ParsedQRData {
     return {
       type: 'EMAIL',
       raw: trimmedContent,
-      data: { email: trimmedContent.replace(/^mailto:/i, '') },
+      data: parseEmailContent(trimmedContent),
     };
   }
 
@@ -54,6 +54,16 @@ export function parseQRCodeContent(content: string): ParsedQRData {
       type: 'PHONE',
       raw: trimmedContent,
       data: { phone: trimmedContent.replace(/^tel:/i, '') },
+    };
+  }
+
+  const sms = trimmedContent.match(/^(?:smsto|sms):([^:?]*)(?::|\?body=)?([\s\S]*)$/i);
+  if (sms) {
+    return {
+      type: 'SMS',
+      raw: trimmedContent,
+      // "sms:...?body=" is a URL and percent-encoded; "SMSTO:" is plain text.
+      data: { phone: sms[1], body: /\?body=/i.test(trimmedContent) ? decodeText(sms[2]) : sms[2] },
     };
   }
 
@@ -79,44 +89,55 @@ function parseUPIContent(upiString: string) {
   };
 }
 
-function parseWiFiContent(wifiString: string) {
-  const regex = /WIFI:T:([^;]*);S:([^;]*);P:([^;]*);H:([^;]*);/i;
-  const match = wifiString.match(regex);
+function decodeText(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
 
-  if (match) {
-    return {
-      security: match[1] || 'NONE',
-      ssid: match[2] || '',
-      password: match[3] || '',
-      hidden: match[4] === 'true',
-    };
+function parseEmailContent(mailto: string) {
+  const [address, query = ''] = mailto.replace(/^mailto:/i, '').split('?');
+  const params = new URLSearchParams(query);
+  return {
+    email: address,
+    subject: params.get('subject') || '',
+    body: params.get('body') || '',
+  };
+}
+
+// Fields may come in any order, and optional ones may be missing.
+function parseWiFiContent(wifiString: string) {
+  const fields: Record<string, string> = {};
+  for (const [, key, value] of wifiString.slice(5).matchAll(/([TSPH]):((?:\\.|[^;])*)/gi)) {
+    fields[key.toUpperCase()] = value.replace(/\\(.)/g, '$1');
   }
 
   return {
-    security: 'NONE',
-    ssid: '',
-    password: '',
-    hidden: false,
+    security: fields.T || 'NONE',
+    ssid: fields.S || '',
+    password: fields.P || '',
+    hidden: fields.H === 'true',
   };
 }
 
 function parseVCardContent(vcardString: string) {
-  const lines = vcardString.split(/\r?\n/);
+  const keys: Record<string, string> = {
+    FN: 'name',
+    TEL: 'phone',
+    EMAIL: 'email',
+    ORG: 'organization',
+    URL: 'url',
+  };
   const data: any = {};
 
-  lines.forEach((line) => {
-    if (line.startsWith('FN:')) {
-      data.name = line.substring(3);
-    } else if (line.startsWith('TEL:')) {
-      data.phone = line.substring(4);
-    } else if (line.startsWith('EMAIL:')) {
-      data.email = line.substring(6);
-    } else if (line.startsWith('ORG:')) {
-      data.organization = line.substring(4);
-    } else if (line.startsWith('URL:')) {
-      data.url = line.substring(4);
-    }
-  });
+  for (const line of vcardString.split(/\r?\n/)) {
+    // Phone exports add a group and parameters: "item1.TEL;TYPE=CELL:+1..."
+    const match = line.match(/^(?:[\w-]+\.)?([A-Za-z]+)(?:;[^:]*)?:(.*)$/);
+    const key = match && keys[match[1].toUpperCase()];
+    if (match && key && !data[key]) data[key] = match[2].trim();
+  }
 
   return data;
 }

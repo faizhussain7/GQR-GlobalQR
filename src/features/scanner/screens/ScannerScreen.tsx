@@ -1,124 +1,83 @@
-import QRScannerView from '../../../components/QRScannerView'
-import { Button } from '../../../components/ui/Button'
-import { Card } from '../../../components/ui/Card'
-import { useScanStore } from '../../../store/useScanStore'
-import { parseQRCodeContent } from '../../../utils/qrParser'
-import { YStack, XStack, Text } from 'tamagui'
-import { useRouter } from 'expo-router'
+import { useFocusEffect, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { QrCode, Scan, History, Palette } from 'lucide-react-native'
-import { MotiView } from 'moti'
-import { useEffect } from 'react'
+import { Flashlight, FlashlightOff, History, Shapes } from 'lucide-react-native'
+import { useCallback, useState } from 'react'
+import { Image } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import QRScannerView from '../../../components/QRScannerView'
+import { useScanStore } from '../../../store/useScanStore'
+import { palettes } from '../../../ui/palette'
+import { Box, IconButton, Label, Row, Tappable } from '../../../ui/primitives'
+import { parseQRCodeContent } from '../../../utils/qrParser'
+
+const GLASS = 'rgba(20,22,28,0.82)'
 
 export default function ScannerScreen() {
   const router = useRouter()
-  const { setCurrentScan, addToHistory, setIsScanning, loadHistory } = useScanStore()
   const insets = useSafeAreaInsets()
+  const { setCurrentScan, addToHistory } = useScanStore()
+  const count = useScanStore((s) => s.scanHistory.length)
+  const [torch, setTorch] = useState(false)
 
-  useEffect(() => {
-    loadHistory()
-    setIsScanning(true)
-    return () => setIsScanning(false)
-  }, [loadHistory, setIsScanning])
+  useFocusEffect(useCallback(() => () => setTorch(false), []))
 
-  const handleCodeScanned = (code: string) => {
-    setIsScanning(false)
-    const parsedData = parseQRCodeContent(code)
-    setCurrentScan(parsedData)
-    addToHistory(parsedData)
+  const handleCode = (code: string) => {
+    const parsed = parseQRCodeContent(code)
+    setCurrentScan(parsed)
+    addToHistory(parsed)
     router.push('/result')
   }
 
-  const handleHistoryPress = () => router.push('/history')
+  const TorchIcon = torch ? FlashlightOff : Flashlight
 
   return (
-    <YStack f={1} bg="$background" ai="center">
-      <StatusBar style="auto" />
-      
-      {}
-      <MotiView
-        from={{ opacity: 0, translateY: -30 }}
-        animate={{ opacity: 1, translateY: 0 }}
-        transition={{ type: 'timing', duration: 500 }}
-        style={{ width: '100%', paddingTop: insets.top }}
-      >
-        <Card variant="default" padding="md">
-          <XStack ai="center" jc="space-between" px="$4" py="$3">
-            <XStack ai="center" gap="$3">
-              <YStack
-                w={40}
-                h={40}
-                br="$10"
-                ai="center"
-                jc="center"
-                bg="$primary2"
-              >
-                <QrCode size={20} color="$accentBlue" />
-              </YStack>
-              <YStack gap="$1">
-                <Text fontSize="$4" fontWeight="600" color="$textPrimary">
-                  Global QR
-                </Text>
-                <Text fontSize="$2" color="$textSecondary">
-                  Fast & secure scanning
-                </Text>
-              </YStack>
-            </XStack>
-            
-            <XStack>
-              <Button
-                variant="ghost"
-                size="sm"
-                onPress={() => router.push('/icons')}
-                leftIcon={<Palette size={18} color="$accentBlue" />}
-              />
-              <Button
-                variant="ghost"
-                size="sm"
-                onPress={handleHistoryPress}
-                leftIcon={<History size={18} color="$accentBlue" />}
-              />
-            </XStack>
-          </XStack>
-        </Card>
-      </MotiView>
+    <Box flex={1} backgroundColor="#07080B">
+      <StatusBar style="light" />
+      <QRScannerView onCodeScanned={handleCode} torch={torch} />
 
-      {}
-      <YStack f={1} w="100%">
-        <QRScannerView onCodeScanned={handleCodeScanned} isActive={true} />
-      </YStack>
+      <Row position="absolute" top={insets.top + 12} left={20} right={20} justifyContent="space-between">
+        <Row gap={4} backgroundColor={GLASS} borderRadius={999} paddingLeft={4} paddingRight={16} height={48}>
+          <Image
+            source={require('../../../../assets/logos/1-code-q/splash-dark.png')}
+            style={{ width: 44, height: 44 }}
+          />
+          <Label color="white">GlobalQR</Label>
+        </Row>
+        <IconButton Icon={Shapes} label="Choose app icon" color="white" background={GLASS} onPress={() => router.push('/icons')} />
+      </Row>
 
-      {}
-      <MotiView
-        from={{ opacity: 0, translateY: 30 }}
-        animate={{ opacity: 1, translateY: 0 }}
-        transition={{ type: 'timing', duration: 500, delay: 200 }}
-        style={{ width: '100%', paddingBottom: insets.bottom }}
+      <Row
+        position="absolute"
+        bottom={insets.bottom + 20}
+        alignSelf="center"
+        gap={12}
+        padding={8}
+        borderRadius={999}
+        backgroundColor={GLASS}
       >
-        <Card variant="default" padding="md">
-          <XStack ai="center" gap="$3" px="$4" py="$3">
-            <YStack
-              w={36}
-              h={36}
-              br="$10"
-              ai="center"
-              jc="center"
-              bg="$primary2"
-            >
-              <Scan size={18} color="$accentBlue" />
-            </YStack>
-            <YStack gap="$1">
-              <Text fontSize="$3" fontWeight="600" color="$accentBlue">
-                Supports UPI, URLs, Wi-Fi & More
-              </Text>
-              <Text fontSize="$2" color="$textSecondary">
-                Align code within frame for instant scanning
-              </Text>
-            </YStack>
-          </XStack>
-        </Card>
-      </MotiView>
-    </YStack>
+        <IconButton
+          Icon={TorchIcon}
+          label={torch ? 'Turn torch off' : 'Turn torch on'}
+          size={64}
+          color={torch ? palettes.dark.onAccent : 'white'}
+          background={torch ? palettes.dark.accent : 'rgba(255,255,255,0.1)'}
+          onPress={() => setTorch((on) => !on)}
+        />
+        <Tappable
+          flexDirection="row"
+          alignItems="center"
+          gap={8}
+          height={64}
+          paddingHorizontal={24}
+          borderRadius={999}
+          backgroundColor="white"
+          role="button"
+          onPress={() => router.push('/history')}
+        >
+          <History size={22} color="#0B0C0F" />
+          <Label color="#0B0C0F">History{count ? ` · ${count}` : ''}</Label>
+        </Tappable>
+      </Row>
+    </Box>
   )
 }

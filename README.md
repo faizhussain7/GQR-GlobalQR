@@ -23,7 +23,7 @@ GlobalQR is a high-performance QR scanner built with Expo and React Native. It s
 
 - Scan all QR code types (UPI, URL, WiFi, vCard, Email, Phone, SMS, Text)
 - C++ native modules (ZXing + OpenCV) for lightning-fast decoding
-- Tamagui UI with custom brand themes
+- Tamagui 3 design system with custom light and dark themes
 - Light and dark mode support
 - Scan history with timestamps
 - Offline scanning
@@ -40,7 +40,7 @@ GlobalQR is a high-performance QR scanner built with Expo and React Native. It s
 | Native | C++ with JSI & TurboModules | Custom |
 | Camera | react-native-vision-camera | 4.7.2 |
 | State | Zustand | 5.0.2 |
-| Animations | Moti + Reanimated | 0.30.0 + 4.7 |
+| Animations | Reanimated | 4.7 |
 
 ## Logos
 
@@ -51,7 +51,7 @@ GlobalQR is a high-performance QR scanner built with Expo and React Native. It s
 | `3-code-g` | G holding a QR pattern |
 | `4-pattern-g` | G built from QR squares |
 
-Each folder has SVG masters and PNGs for the app icon (light, dark, tinted), Android adaptive icon, splash screen and favicon. Users can switch the app icon in the app: tap the palette button on the scanner screen. This needs a development or production build (not Expo Go).
+Each folder has SVG masters and PNGs for the app icon (light, dark, tinted), Android adaptive icon, splash screen and favicon. Users can switch the app icon in the app: tap the shapes button on the scanner screen. This needs a development or production build (not Expo Go).
 
 ## Installation
 

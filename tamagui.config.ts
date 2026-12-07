@@ -1,136 +1,35 @@
-import { createTamagui } from '@tamagui/core'
-import { createInterFont } from '@tamagui/font-inter'
-import { shorthands } from '@tamagui/shorthands'
-import { themes, tokens } from '@tamagui/themes'
+import { createFont, createTamagui, createTokens } from '@tamagui/core'
+import { palettes } from './src/ui/palette'
 
+const scale = { 0: 0, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 7: 32, 8: 40, 9: 48, 10: 64 }
 
-const headingFont = createInterFont({
-  size: {
-    1: 12,
-    2: 14,
-    3: 16,
-    4: 18,
-    5: 20,
-    6: 24,
-    7: 30,
-    8: 36,
-    9: 48,
-  },
-  weight: {
-    normal: '400',
-    medium: '500',
-    semibold: '600',
-    bold: '700',
-  },
+const tokens = createTokens({
+  space: scale,
+  size: scale,
+  radius: { 0: 0, 1: 8, 2: 12, 3: 16, 4: 20, 5: 28, 6: 999 },
+  zIndex: { 0: 0, 1: 10, 2: 20 },
+  color: { white: '#ffffff', black: '#000000' },
 })
 
-const bodyFont = createInterFont({
-  size: {
-    1: 12,
-    2: 14,
-    3: 16,
-    4: 18,
-    5: 20,
-    6: 24,
-    7: 30,
-    8: 36,
-    9: 48,
-  },
-  weight: {
-    normal: '400',
-    medium: '500',
-    semibold: '600',
-    bold: '700',
-  },
-})
+const font = (family: string) =>
+  createFont({
+    family,
+    size: { 1: 12, 2: 13, 3: 15, 4: 17, 5: 22, 6: 28, 7: 34, 8: 44 },
+    lineHeight: { 1: 16, 2: 18, 3: 22, 4: 24, 5: 28, 6: 34, 7: 40, 8: 50 },
+    weight: { 4: '400' },
+    letterSpacing: { 4: 0 },
+  })
 
-
-export const gqrTokens = {
-  color: {
-    primary1: '#000000',
-    primary2: '#1a1a2e',
-    primary3: '#16213e',
-    primary4: '#0f3460',
-    primary5: '#2e4057',
-    primary6: '#485460',
-    primary7: '#808e9b',
-    primary8: '#b8c5d1',
-    primary9: '#e4e4eb',
-    primary10: '#ffffff',
-    
-    accentBlue: '#3b82f6',
-    accentPurple: '#8b5cf6',
-    accentPink: '#ec4899',
-    accentRed: '#ef4444',
-    accentOrange: '#f97316',
-    accentGreen: '#22c55e',
-    accentCyan: '#06b6d4',
-    
-    success: '#22c55e',
-    warning: '#f59e0b',
-    error: '#ef4444',
-    info: '#3b82f6',
-    
-    qrUPI: '#22c55e',
-    qrURL: '#3b82f6',
-    qrWIFI: '#f97316',
-    qrVCARD: '#ec4899',
-    qrEMAIL: '#ef4444',
-    qrPHONE: '#06b6d4',
-    qrTEXT: '#6b7280',
-  },
-  
-  spacing: {
-    0: 0,
-    0.5: 2,
-    1: 4,
-    1.5: 6,
-    2: 8,
-    2.5: 10,
-    3: 12,
-    3.5: 14,
-    4: 16,
-    5: 20,
-    6: 24,
-    7: 28,
-    8: 32,
-    9: 36,
-    10: 40,
-    12: 48,
-    14: 56,
-    16: 64,
-    20: 80,
-    24: 96,
-  },
-  
-  radius: {
-    0: 0,
-    1: 2,
-    2: 4,
-    3: 6,
-    4: 8,
-    5: 12,
-    6: 16,
-    7: 24,
-    8: 32,
-    9: 48,
-    10: 999,
-  },
-}
-
-
-export const config = createTamagui({
+const config = createTamagui({
   defaultFont: 'body',
   fonts: {
-    body: bodyFont,
-    heading: headingFont,
+    body: font('System'),
+    // Loaded in app/_layout.tsx
+    heading: font('SpaceGrotesk_700Bold'),
+    medium: font('SpaceGrotesk_500Medium'),
   },
-  themes,
-  tokens: {
-    ...tokens,
-    ...gqrTokens,
-  },
-  shorthands,
+  tokens,
+  themes: palettes,
 })
 
 type AppConfig = typeof config

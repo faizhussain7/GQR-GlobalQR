@@ -1,11 +1,14 @@
-import * as Haptics from 'expo-haptics'
-import { useRouter } from 'expo-router'
 import { getAppIconName, setAlternateAppIcon, supportsAlternateIcons } from 'expo-alternate-app-icons'
-import { ArrowLeft, Check } from 'lucide-react-native'
+import * as Haptics from 'expo-haptics'
+import { StatusBar } from 'expo-status-bar'
+import { Check } from 'lucide-react-native'
 import { useState } from 'react'
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { colors } from '../../../theme/colors'
+import { Alert, Image } from 'react-native'
+import Animated from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Header, useCollapsingHeader, useHeaderHeight } from '../../../ui/Header'
+import { usePalette } from '../../../ui/palette'
+import { Body, Box, Label, Row, Screen, Tappable } from '../../../ui/primitives'
 
 // `name: null` is the default icon. Other names must match app.json.
 const ICONS = [
@@ -18,18 +21,17 @@ const ICONS = [
 type IconName = (typeof ICONS)[number]['name']
 
 export default function IconPickerScreen() {
-  const router = useRouter()
-  const isDark = useColorScheme() === 'dark'
+  const insets = useSafeAreaInsets()
+  const palette = usePalette()
+  const { scrollY, onScroll } = useCollapsingHeader()
+  const headerHeight = useHeaderHeight()
   const [selected, setSelected] = useState<string | null>(() =>
     supportsAlternateIcons ? getAppIconName() : null
   )
   const [busy, setBusy] = useState(false)
 
-  const text = isDark ? colors.textPrimaryDark : colors.textPrimary
-  const muted = isDark ? colors.textSecondaryDark : colors.textSecondary
-
   const choose = async (name: IconName) => {
-    if (name === selected || busy) return
+    if (!supportsAlternateIcons || name === selected || busy) return
     setBusy(true)
     try {
       await setAlternateAppIcon(name)
@@ -43,59 +45,51 @@ export default function IconPickerScreen() {
   }
 
   return (
-    <SafeAreaView
-      style={[styles.screen, { backgroundColor: isDark ? colors.backgroundDark : colors.background }]}
-    >
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => router.back()}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-        >
-          <ArrowLeft size={24} color={text} />
-        </Pressable>
-        <Text style={[styles.title, { color: text }]}>App icon</Text>
-      </View>
-
-      <ScrollView contentContainerStyle={styles.list}>
-        {!supportsAlternateIcons && (
-          <Text style={{ color: muted }}>This device does not support changing the app icon.</Text>
-        )}
-        {ICONS.map((icon) => {
-          const active = icon.name === selected
-          return (
-            <Pressable
-              key={icon.label}
-              onPress={() => choose(icon.name)}
-              disabled={!supportsAlternateIcons || busy}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: active }}
-              style={[
-                styles.row,
-                {
-                  backgroundColor: isDark ? colors.surfaceDark : colors.surface,
-                  borderColor: active ? colors.accentBlue : isDark ? colors.borderDark : colors.border,
-                },
-              ]}
-            >
-              <Image source={icon.preview} style={styles.preview} />
-              <Text style={[styles.label, { color: text }]}>{icon.label}</Text>
-              {active && <Check size={22} color={colors.accentBlue} />}
-            </Pressable>
-          )
-        })}
-      </ScrollView>
-    </SafeAreaView>
+    <Screen>
+      <StatusBar style="auto" />
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{ paddingTop: headerHeight, paddingHorizontal: 20, paddingBottom: insets.bottom + 24, gap: 16 }}
+      >
+        <Body color="muted">
+          {supportsAlternateIcons
+            ? 'Pick the mark that sits on your home screen.'
+            : 'This device does not support changing the app icon.'}
+        </Body>
+        <Row flexWrap="wrap" justifyContent="space-between" rowGap={12}>
+          {ICONS.map((icon) => {
+            const active = icon.name === selected
+            return (
+              <Tappable
+                key={icon.label}
+                width="48%"
+                alignItems="center"
+                gap={12}
+                padding={16}
+                borderRadius={28}
+                backgroundColor="surface"
+                borderWidth={3}
+                borderColor={active ? 'ink' : 'line'}
+                role="radio"
+                aria-checked={active}
+                onPress={() => choose(icon.name)}
+              >
+                <Image source={icon.preview} style={{ width: 104, height: 104, borderRadius: 26 }} />
+                <Row gap={6}>
+                  <Label>{icon.label}</Label>
+                  {active && (
+                    <Box width={22} height={22} borderRadius={999} backgroundColor="accent" alignItems="center" justifyContent="center">
+                      <Check size={14} color={palette.onAccent} />
+                    </Box>
+                  )}
+                </Row>
+              </Tappable>
+            )
+          })}
+        </Row>
+      </Animated.ScrollView>
+      <Header title="App icon" scrollY={scrollY} />
+    </Screen>
   )
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20 },
-  title: { fontSize: 20, fontWeight: '600' },
-  list: { paddingHorizontal: 20, paddingBottom: 48, gap: 12 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 12, borderRadius: 16, borderWidth: 2 },
-  preview: { width: 64, height: 64, borderRadius: 14 },
-  label: { flex: 1, fontSize: 16, fontWeight: '600' },
-})

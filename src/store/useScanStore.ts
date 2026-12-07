@@ -41,15 +41,10 @@ export const useScanStore = create<ScanStore>((set, get) => ({
     const currentHistory = get().scanHistory;
 
     
-    const recentDuplicate = currentHistory.find(
-      (item) => item.raw === scan.raw && Date.now() - item.timestamp < 5000
-    );
+    // Scanning the same code again moves it to the top instead of adding a copy.
+    const others = currentHistory.filter((item) => item.raw !== scan.raw);
 
-    if (recentDuplicate) {
-      return; 
-    }
-
-    const newHistory = [historyItem, ...currentHistory].slice(
+    const newHistory = [historyItem, ...others].slice(
       0,
       MAX_HISTORY_ITEMS
     );

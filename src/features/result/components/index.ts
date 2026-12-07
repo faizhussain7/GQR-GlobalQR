@@ -1,2 +1,1 @@
-export { default as UPIResultCard } from './UPIResultCard'
-export { default as GenericResultCard } from './GenericResultCard'
+export { default as UPIApps } from './UPIApps'
