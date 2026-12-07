@@ -1,10 +1,12 @@
 import { StatusBar } from 'expo-status-bar'
-import { Share2 } from 'lucide-react-native'
+import { useRouter } from 'expo-router'
+import { Share2, Star } from 'lucide-react-native'
 import { useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import QRCode from 'react-native-qrcode-svg'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { usePrefsStore } from '../../../store/usePrefsStore'
 import { Header, useCollapsingHeader, useHeaderHeight } from '../../../ui/Header'
 import { Input } from '../../../ui/Input'
 import { Box, Button, Label, Muted, Row, Screen, Tappable } from '../../../ui/primitives'
@@ -31,6 +33,8 @@ export default function CreateScreen() {
   const [kind, setKind] = useState<Kind>('text')
   const [values, setValues] = useState<string[]>(['', '', ''])
   const svg = useRef<any>(null)
+  const router = useRouter()
+  const setMyCode = usePrefsStore((s) => s.setMyCode)
 
   const { fields, build } = KINDS[kind]
   const payload = build(values.map((v) => v.trim()))
@@ -96,9 +100,21 @@ export default function CreateScreen() {
         </Box>
 
         {payload && !tooLong ? (
-          <Button Icon={Share2} onPress={share}>
-            Save or share
-          </Button>
+          <Box gap={12}>
+            <Button Icon={Share2} onPress={share}>
+              Save or share
+            </Button>
+            <Button
+              kind="secondary"
+              Icon={Star}
+              onPress={() => {
+                setMyCode(payload)
+                router.push('/my-code')
+              }}
+            >
+              Use as my code
+            </Button>
+          </Box>
         ) : null}
       </Animated.ScrollView>
 

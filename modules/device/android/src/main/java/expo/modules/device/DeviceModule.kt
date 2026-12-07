@@ -11,7 +11,9 @@ import android.provider.CalendarContract
 import android.provider.ContactsContract
 import android.provider.Settings
 import android.util.Base64
+import android.view.WindowManager
 import expo.modules.kotlin.exception.CodedException
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.io.ByteArrayOutputStream
@@ -28,6 +30,13 @@ class DeviceModule : Module() {
     OnNewIntent { intent ->
       takeImage(intent)?.let { sendEvent(SHARED_IMAGE, mapOf("uri" to it)) }
     }
+
+    AsyncFunction("setFullBrightness") { on: Boolean ->
+      val window = appContext.throwingActivity.window
+      window.attributes = window.attributes.apply {
+        screenBrightness = if (on) 1f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+      }
+    }.runOnQueue(Queues.MAIN)
 
     AsyncFunction("takeSharedImage") {
       appContext.currentActivity?.intent?.let { takeImage(it) }

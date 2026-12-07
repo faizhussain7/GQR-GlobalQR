@@ -8,6 +8,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { device } from '../../../../modules/device'
 import { SEARCH_ENGINES, useBrowserStore } from '../../../store/useBrowserStore'
+import { usePrefsStore } from '../../../store/usePrefsStore'
 import { useScanStore } from '../../../store/useScanStore'
 import { Header, useCollapsingHeader, useHeaderHeight } from '../../../ui/Header'
 import { usePalette } from '../../../ui/palette'
@@ -15,10 +16,10 @@ import { Body, Box, Button, Card, IconButton, Muted, Row, Screen, Tappable, Titl
 import { headline, QR_TYPES } from '../../../ui/qrTypes'
 import { copy } from '../../../ui/toast'
 import type { ParsedQRData } from '../../../utils/qrParser'
-import { checkLink } from '../../../utils/linkSafety'
+import { assess, checkLink } from '../../../utils/safety'
 import { formatAmount } from '../../../utils/upi'
 import PaymentCheck from '../components/PaymentCheck'
-import Warnings from '../components/Warnings'
+import VerdictCard from '../components/VerdictCard'
 
 type Field = { label: string; value?: string; secret?: boolean }
 
@@ -188,6 +189,8 @@ export default function ResultScreen() {
   const scan = useScanStore((s) => s.currentScan)
   const { scrollY, onScroll } = useCollapsingHeader()
   const headerHeight = useHeaderHeight()
+  const knownPayees = usePrefsStore((s) => s.knownPayees)
+  const payees = usePrefsStore((s) => s.payees)
 
   if (!scan) {
     return (
@@ -201,7 +204,7 @@ export default function ResultScreen() {
   const amount = scan.type === 'UPI' && scan.data.am ? formatAmount(scan.data.am, scan.data.cu) : null
   const rows = fields(scan)
   const [primary, ...others] = actions(scan)
-  const warnings = scan.type === 'URL' ? checkLink(scan.data.url) : []
+  const verdict = assess(scan, { knownPayees, payees })
 
   return (
     <Screen>
@@ -212,6 +215,8 @@ export default function ResultScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: headerHeight, paddingHorizontal: 20, paddingBottom: 24, gap: 16 }}
       >
+        <VerdictCard verdict={verdict} />
+
         <Animated.View entering={FadeInDown.duration(350)}>
           <Box borderRadius={28} padding={24} gap={16} backgroundColor={tint as any}>
             <TypeTile Icon={Icon} tint="#FFFFFF" size={56} />
@@ -223,13 +228,8 @@ export default function ResultScreen() {
                 {amount}
               </Title>
             )}
-            {scan.type === 'URL' && (
-              <Body color="#0B0C0F">Check the address above before you open it.</Body>
-            )}
           </Box>
         </Animated.View>
-
-        {warnings.length > 0 && <Warnings messages={warnings} />}
 
         {scan.type === 'UPI' && <PaymentCheck key={scan.raw} raw={scan.raw} data={scan.data} />}
 

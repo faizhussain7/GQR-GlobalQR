@@ -41,7 +41,10 @@ and shows you what a code says before anything happens.
 ### Understand
 - Each code is sorted by type and broken into readable fields
 - Tap any field to copy it, or share the raw content
-- Warns about risky links and first-time payees before you act
+- Gives every code a plain verdict, with the reason, and can read it aloud
+- Warns when a payee you know shows up with a different UPI ID
+- Holds risky codes on the camera, with a coloured frame, before opening them
+- Shows your own code full screen at full brightness
 - Creates UPI, Wi-Fi, contact and link codes to share
 
 </td>

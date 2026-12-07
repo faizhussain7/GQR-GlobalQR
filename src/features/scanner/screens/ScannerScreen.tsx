@@ -1,17 +1,20 @@
 import { useFocusEffect, useRouter } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { StatusBar } from 'expo-status-bar'
-import { Flashlight, FlashlightOff, Globe, History, ImageUp, QrCode, Shapes } from 'lucide-react-native'
+import { Flashlight, FlashlightOff, Globe, History, ImageUp, QrCode, ScanQrCode, Shapes } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Image } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { device } from '../../../../modules/device'
 import { decodeImage } from '../../../../modules/zxing'
 import QRScannerView from '../../../components/QRScannerView'
+import { usePrefsStore } from '../../../store/usePrefsStore'
 import { useScanStore } from '../../../store/useScanStore'
 import { palettes } from '../../../ui/palette'
 import { Box, Button, IconButton, Label, Row, Tappable } from '../../../ui/primitives'
-import { parseQRCodeContent } from '../../../utils/qrParser'
+import { parseQRCodeContent, type ParsedQRData } from '../../../utils/qrParser'
+import { assess, type Verdict } from '../../../utils/safety'
+import VerdictCard, { LEVELS } from '../../result/components/VerdictCard'
 
 const GLASS = 'rgba(20,22,28,0.82)'
 
@@ -22,20 +25,36 @@ export default function ScannerScreen() {
   const count = useScanStore((s) => s.scanHistory.length)
   const [torch, setTorch] = useState(false)
   const [choices, setChoices] = useState<string[]>([])
+  const [preview, setPreview] = useState<{ scan: ParsedQRData; verdict: Verdict } | null>(null)
+  const ignored = useRef(new Set<string>())
 
   useFocusEffect(useCallback(() => () => setTorch(false), []))
 
-  const handleCode = (code: string) => {
-    const parsed = parseQRCodeContent(code)
-    setCurrentScan(parsed)
-    addToHistory(parsed)
+  const show = (scan: ParsedQRData) => {
+    setPreview(null)
+    setCurrentScan(scan)
+    addToHistory(scan)
     router.push('/result')
+  }
+
+  const handleCode = (code: string) => {
+    const scan = parseQRCodeContent(code)
+    const verdict = assess(scan, usePrefsStore.getState())
+    if (verdict.level === 'clear') show(scan)
+    else setPreview({ scan, verdict })
+  }
+
+  const dismiss = () => {
+    if (preview) ignored.current.add(preview.scan.raw)
+    setPreview(null)
   }
 
   const handleCodes = (codes: string[]) => {
     if (codes.length === 1) handleCode(codes[0])
     else setChoices(codes)
   }
+
+  const accept = useCallback((code: string) => !ignored.current.has(code.trim()), [])
 
   const readImage = async (uri: string) => {
     try {
@@ -71,7 +90,13 @@ export default function ScannerScreen() {
   return (
     <Box flex={1} backgroundColor="#07080B">
       <StatusBar style="light" />
-      <QRScannerView onCodesScanned={handleCodes} torch={torch} paused={choices.length > 0} />
+      <QRScannerView
+        onCodesScanned={handleCodes}
+        accept={accept}
+        torch={torch}
+        paused={choices.length > 0 || preview != null}
+        tone={preview ? LEVELS[preview.verdict.level].color : undefined}
+      />
 
       <Row position="absolute" top={insets.top + 12} left={20} right={20} justifyContent="space-between">
         <Row gap={4} backgroundColor={GLASS} borderRadius={999} paddingLeft={4} paddingRight={16} height={48}>
@@ -82,6 +107,7 @@ export default function ScannerScreen() {
           <Label color="white">GlobalQR</Label>
         </Row>
         <Row gap={8}>
+          <IconButton Icon={ScanQrCode} label="Show my code" color="white" background={GLASS} onPress={() => router.push('/my-code')} />
           <IconButton Icon={Globe} label="Open browser" color="white" background={GLASS} onPress={() => router.push('/browser')} />
           <IconButton Icon={Shapes} label="Choose app icon" color="white" background={GLASS} onPress={() => router.push('/icons')} />
         </Row>
@@ -135,6 +161,16 @@ export default function ScannerScreen() {
           <Label color="#0B0C0F">History{count ? ` · ${count}` : ''}</Label>
         </Tappable>
       </Row>
+
+      {preview && (
+        <Box position="absolute" left={16} right={16} bottom={insets.bottom + 16} gap={12} padding={12} borderRadius={32} backgroundColor="#121419">
+          <VerdictCard verdict={preview.verdict} />
+          <Button onPress={() => show(preview.scan)}>See details</Button>
+          <Button kind="secondary" onPress={dismiss}>
+            Keep scanning
+          </Button>
+        </Box>
+      )}
 
       {choices.length > 0 && (
         <Box position="absolute" top={0} right={0} bottom={0} left={0} justifyContent="flex-end" backgroundColor="rgba(0,0,0,0.6)">

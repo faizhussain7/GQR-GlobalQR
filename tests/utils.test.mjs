@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { checkLink } from '../src/utils/linkSafety.ts'
 import { contactPayload, toCsv, upiPayload, wifiPayload } from '../src/utils/payloads.ts'
 import { parseQRCodeContent } from '../src/utils/qrParser.ts'
+import { assess, checkLink } from '../src/utils/safety.ts'
 import { buildPayUrl, formatAmount } from '../src/utils/upi.ts'
 
 test('created codes read back as the same data', () => {
@@ -43,4 +43,13 @@ test('risky links are flagged and ordinary ones are not', () => {
 
 test('exported cells cannot run as spreadsheet formulas', () => {
   assert.equal(toCsv([['=1+1', 'a"b']]), '"\'=1+1","a""b"')
+})
+
+test('a known payee with a new UPI ID is the strongest warning', () => {
+  const scan = parseQRCodeContent('upi://pay?pa=new@bank&pn=Corner%20Shop&am=250')
+  const first = assess(scan, { knownPayees: [], payees: {} })
+  assert.equal(first.level, 'caution')
+  assert.equal(first.summary, 'Pays ₹250.00 to Corner Shop')
+  assert.equal(assess(scan, { knownPayees: ['old@bank'], payees: { 'corner shop': ['old@bank'] } }).level, 'danger')
+  assert.equal(assess(scan, { knownPayees: ['new@bank'], payees: { 'corner shop': ['new@bank'] } }).level, 'clear')
 })

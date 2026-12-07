@@ -9,6 +9,7 @@ type DeviceModule = {
   addEvent(title: string, location: string, begin: number, end: number): Promise<void>
   addWifi(ssid: string, password: string, security: string, hidden: boolean): Promise<boolean>
   takeSharedImage(): Promise<string | null>
+  setFullBrightness?(on: boolean): Promise<void>
   addListener(event: 'onSharedImage', listener: (payload: { uri: string }) => void): { remove(): void }
 }
 

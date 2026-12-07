@@ -2,16 +2,17 @@ package expo.modules.device
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.service.quicksettings.TileService
 
-class ScanTileService : TileService() {
+abstract class LaunchTileService : TileService() {
+  protected abstract fun target(): Intent?
+
   @Suppress("DEPRECATION")
   override fun onClick() {
     super.onClick()
-    val intent = packageManager.getLaunchIntentForPackage(packageName)
-      ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      ?: return
+    val intent = target()?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
       startActivityAndCollapse(
@@ -21,4 +22,12 @@ class ScanTileService : TileService() {
       startActivityAndCollapse(intent)
     }
   }
+}
+
+class ScanTileService : LaunchTileService() {
+  override fun target() = packageManager.getLaunchIntentForPackage(packageName)
+}
+
+class MyCodeTileService : LaunchTileService() {
+  override fun target() = Intent(Intent.ACTION_VIEW, Uri.parse("globalqr://my-code")).setPackage(packageName)
 }

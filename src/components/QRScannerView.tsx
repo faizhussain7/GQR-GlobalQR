@@ -38,7 +38,7 @@ const corners = (x: number, y: number, s: number, r: number) =>
   `M${x + s} ${y + s - r - ARM}V${y + s - r}A${r} ${r} 0 0 1 ${x + s - r} ${y + s}H${x + s - r - ARM}` +
   `M${x + r + ARM} ${y + s}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + s - r}V${y + s - r - ARM}`
 
-function Viewfinder() {
+function Viewfinder({ color }: { color: string }) {
   const { width, height } = useWindowDimensions()
   const [box, setBox] = useState({ width, height })
   const size = Math.min(box.width * 0.72, box.height * 0.5, 320)
@@ -69,11 +69,11 @@ function Viewfinder() {
           fill="rgba(4,5,8,0.62)"
           fillRule="evenodd"
         />
-        <Path d={corners(x, y, size, RADIUS)} stroke={accent} strokeWidth={5} strokeLinecap="round" fill="none" />
+        <Path d={corners(x, y, size, RADIUS)} stroke={color} strokeWidth={5} strokeLinecap="round" fill="none" />
       </Svg>
       <Animated.View
         style={[
-          { position: 'absolute', top: y, left: x + 24, width: size - 48, height: 2, borderRadius: 2, backgroundColor: accent },
+          { position: 'absolute', top: y, left: x + 24, width: size - 48, height: 2, borderRadius: 2, backgroundColor: color },
           line,
         ]}
       />
@@ -109,10 +109,14 @@ export default function QRScannerView({
   onCodesScanned,
   torch,
   paused,
+  tone = accent,
+  accept,
 }: {
   onCodesScanned: (codes: string[]) => void
   torch: boolean
   paused: boolean
+  tone?: string
+  accept: (code: string) => boolean
 }) {
   const { hasPermission, requestPermission } = useCameraPermission()
   const device = useCameraDevice('back')
@@ -153,11 +157,13 @@ export default function QRScannerView({
 
   const handleValues = (values: string[]) => {
     if (!focused || paused || locked.current) return
+    const fresh = [...new Set(values)].filter(accept)
+    if (!fresh.length) return
     locked.current = true
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    onCodesScanned([...new Set(values)])
+    onCodesScanned(fresh)
   }
-  const onValues = useRunOnJS(handleValues, [focused, paused, onCodesScanned])
+  const onValues = useRunOnJS(handleValues, [focused, paused, onCodesScanned, accept])
 
   const touchStart = ({ nativeEvent }: GestureResponderEvent) => {
     touch.current =
@@ -235,7 +241,7 @@ export default function QRScannerView({
           enableZoomGesture
         />
       </View>
-      <Viewfinder />
+      <Viewfinder color={tone} />
     </Box>
   )
 }

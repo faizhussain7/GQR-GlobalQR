@@ -32,6 +32,7 @@ private final class Dismisser: NSObject, CNContactViewControllerDelegate, EKEven
 
 public class DeviceModule: Module {
   private let dismisser = Dismisser()
+  private var previousBrightness: CGFloat?
 
   public func definition() -> ModuleDefinition {
     Name("Device")
@@ -41,6 +42,19 @@ public class DeviceModule: Module {
     AsyncFunction("takeSharedImage") { () -> String? in
       return nil
     }
+
+    AsyncFunction("setFullBrightness") { (on: Bool) in
+      if on {
+        if self.previousBrightness == nil {
+          self.previousBrightness = UIScreen.main.brightness
+        }
+        UIScreen.main.brightness = 1
+      } else if let previous = self.previousBrightness {
+        UIScreen.main.brightness = previous
+        self.previousBrightness = nil
+      }
+    }
+    .runOnQueue(.main)
 
     AsyncFunction("getUpiApps") { () -> [[String: String]] in
       return paymentApps

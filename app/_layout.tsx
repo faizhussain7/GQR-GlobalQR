@@ -43,6 +43,7 @@ export default function RootLayout() {
           <Stack.Screen name="history" />
           <Stack.Screen name="icons" />
           <Stack.Screen name="create" />
+          <Stack.Screen name="my-code" options={{ animation: 'fade' }} />
           <Stack.Screen name="browser" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="browser-settings" />
         </Stack>
