@@ -1,4 +1,4 @@
-import { IndianRupee, Link2, Mail, MessageSquare, Phone, Text, UserRound, Wifi } from 'lucide-react-native'
+import { CalendarDays, IndianRupee, Link2, Mail, MapPin, MessageSquare, Phone, Text, UserRound, Wifi } from 'lucide-react-native'
 import type { QRType } from '../utils/qrParser'
 
 export const QR_TYPES = {
@@ -9,6 +9,8 @@ export const QR_TYPES = {
   EMAIL: { label: 'Email', short: 'Email', tint: '#FF8F80', Icon: Mail },
   PHONE: { label: 'Phone number', short: 'Phone', tint: '#6FE0E8', Icon: Phone },
   SMS: { label: 'Message', short: 'SMS', tint: '#C4A8FF', Icon: MessageSquare },
+  GEO: { label: 'Location', short: 'Places', tint: '#B7E36B', Icon: MapPin },
+  EVENT: { label: 'Calendar event', short: 'Events', tint: '#FFD86B', Icon: CalendarDays },
   TEXT: { label: 'Text', short: 'Text', tint: '#D8D8CE', Icon: Text },
 } satisfies Record<QRType, { label: string; short: string; tint: string; Icon: typeof Text }>
 
@@ -27,6 +29,10 @@ export function headline(type: QRType, data: Record<string, any>, raw: string): 
     case 'PHONE':
     case 'SMS':
       return data.phone || raw
+    case 'GEO':
+      return data.label || `${data.latitude}, ${data.longitude}`
+    case 'EVENT':
+      return data.title || 'Event'
     default:
       return raw
   }

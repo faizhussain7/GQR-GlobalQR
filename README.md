@@ -31,7 +31,8 @@ and shows you what a code says before anything happens.
 
 ### Scan
 - Live camera scanning with torch and haptic feedback
-- Read a code from a saved photo
+- Read a code from a photo, or share an image to GlobalQR
+- Pinch to zoom, tap to focus, and pick when several codes are in view
 - zxing-cpp decoding, including rotated and inverted codes
 
 </td>
@@ -40,7 +41,8 @@ and shows you what a code says before anything happens.
 ### Understand
 - Each code is sorted by type and broken into readable fields
 - Tap any field to copy it, or share the raw content
-- Links are shown in full before you open them
+- Warns about risky links and first-time payees before you act
+- Creates UPI, Wi-Fi, contact and link codes to share
 
 </td>
 </tr>
@@ -57,7 +59,7 @@ and shows you what a code says before anything happens.
 
 ### Keep
 - The last 100 scans, saved on your device
-- Filter by type, delete one or clear all
+- Search, star, add notes and export to CSV
 - Light and dark themes, four app icons
 
 </td>
@@ -68,10 +70,12 @@ and shows you what a code says before anything happens.
 
 | Code | What you see | What you can do |
 |---|---|---|
-| **UPI payment** | Payee, amount, UPI ID, note, reference | Pay with a UPI app |
+| **UPI payment** | Payee, amount, UPI ID, note, reference | Set a missing amount and pick an installed UPI app |
 | **Link** | The full address | Open in the app or the system browser |
-| **Wi-Fi** | Network, password (hidden until revealed), security | Copy the password |
-| **Contact** (vCard) | Name, phone, email, organisation, website | Call or email |
+| **Wi-Fi** | Network, password (hidden until revealed), security | Join the network or copy the password |
+| **Contact** (vCard) | Name, phone, email, organisation, website | Save, call or email |
+| **Location** | Place and coordinates | Open the map |
+| **Calendar event** | Title, place and times | Add to calendar |
 | **Email** | Recipient, subject, message | Write the email |
 | **Phone** | Number | Call |
 | **SMS** | Number and message | Send the message |
@@ -101,6 +105,7 @@ npx expo run:ios --device
 | `npm run ios` | Builds and runs on iOS |
 | `npm run typecheck` | Checks TypeScript types |
 | `npm run lint` | Runs ESLint |
+| `npm test` | Tests parsing, link checks and payment links |
 
 > [!TIP]
 > After changing native settings in `app.json` or adding a native package, regenerate the native projects with `npx expo prebuild --clean`, then build again.
@@ -164,6 +169,7 @@ src/
   ui/                 Design system
   utils/              Code parsing and UPI
 modules/zxing/        Native scanner module
+modules/device/       Android actions: UPI apps, Wi-Fi, contacts, calendar, quick settings tile
 assets/logos/         Four logo variants
 ```
 
@@ -171,7 +177,7 @@ assets/logos/         Four logo variants
 
 - Codes are decoded on your device.
 - Scan history, bookmarks and browsing history are stored on your device.
-- The app does use the network when you browse, and to load UPI app icons.
+- The app uses the network when you browse.
 
 ## Icons
 
@@ -191,7 +197,7 @@ GlobalQR is in active development.
 
 - The iOS build has not been verified yet.
 - The browser has a single tab.
-- Location (`geo:`) codes appear as plain text.
+- Joining Wi-Fi, saving contacts and events, listing UPI apps and sharing images in are Android only.
 
 ## Contributing
 

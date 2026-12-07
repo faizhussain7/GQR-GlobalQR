@@ -1,4 +1,4 @@
-export type QRType = 'UPI' | 'URL' | 'WIFI' | 'VCARD' | 'EMAIL' | 'PHONE' | 'SMS' | 'TEXT';
+export type QRType = 'UPI' | 'URL' | 'WIFI' | 'VCARD' | 'EMAIL' | 'PHONE' | 'SMS' | 'GEO' | 'EVENT' | 'TEXT';
 
 export interface ParsedQRData {
   type: QRType;
@@ -63,6 +63,24 @@ export function parseQRCodeContent(content: string): ParsedQRData {
       type: 'SMS',
       raw: trimmedContent,
       data: { phone: sms[1], body: /\?body=/i.test(trimmedContent) ? decodeText(sms[2]) : sms[2] },
+    };
+  }
+
+  const geo = trimmedContent.match(/^geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/i);
+  if (geo) {
+    const label = trimmedContent.match(/[?&]q=[^(&]*\(([^)]*)\)/);
+    return {
+      type: 'GEO',
+      raw: trimmedContent,
+      data: { latitude: geo[1], longitude: geo[2], label: label ? decodeText(label[1]) : '' },
+    };
+  }
+
+  if (/BEGIN:VEVENT/i.test(trimmedContent) && /^BEGIN:V(EVENT|CALENDAR)/i.test(trimmedContent)) {
+    return {
+      type: 'EVENT',
+      raw: trimmedContent,
+      data: parseEventContent(trimmedContent),
     };
   }
 
@@ -137,4 +155,26 @@ function parseVCardContent(vcardString: string) {
   }
 
   return data;
+}
+
+function parseCalendarDate(value = ''): number | undefined {
+  const m = value.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
+  if (!m) return undefined;
+  const [year, month, day, hour, minute, second] = m.slice(1, 7).map((part) => Number(part ?? 0));
+  return m[7]
+    ? Date.UTC(year, month - 1, day, hour, minute, second)
+    : new Date(year, month - 1, day, hour, minute, second).getTime();
+}
+
+function parseEventContent(calendar: string) {
+  const event = calendar.slice(calendar.search(/BEGIN:VEVENT/i));
+  const read = (key: string) => event.match(new RegExp(`^${key}(?:;[^:\r\n]*)?:(.*)$`, 'im'))?.[1].trim() ?? '';
+  const text = (key: string) => read(key).replace(/\\n/gi, ' ').replace(/\\(.)/g, '$1');
+
+  return {
+    title: text('SUMMARY'),
+    location: text('LOCATION'),
+    start: parseCalendarDate(read('DTSTART')),
+    end: parseCalendarDate(read('DTEND')),
+  };
 }

@@ -1,15 +1,16 @@
 import { useFocusEffect, useRouter } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { StatusBar } from 'expo-status-bar'
-import { Flashlight, FlashlightOff, Globe, History, ImageUp, Shapes } from 'lucide-react-native'
-import { useCallback, useState } from 'react'
+import { Flashlight, FlashlightOff, Globe, History, ImageUp, QrCode, Shapes } from 'lucide-react-native'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Image } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { device } from '../../../../modules/device'
 import { decodeImage } from '../../../../modules/zxing'
 import QRScannerView from '../../../components/QRScannerView'
 import { useScanStore } from '../../../store/useScanStore'
 import { palettes } from '../../../ui/palette'
-import { Box, IconButton, Label, Row, Tappable } from '../../../ui/primitives'
+import { Box, Button, IconButton, Label, Row, Tappable } from '../../../ui/primitives'
 import { parseQRCodeContent } from '../../../utils/qrParser'
 
 const GLASS = 'rgba(20,22,28,0.82)'
@@ -20,6 +21,7 @@ export default function ScannerScreen() {
   const { setCurrentScan, addToHistory } = useScanStore()
   const count = useScanStore((s) => s.scanHistory.length)
   const [torch, setTorch] = useState(false)
+  const [choices, setChoices] = useState<string[]>([])
 
   useFocusEffect(useCallback(() => () => setTorch(false), []))
 
@@ -30,24 +32,46 @@ export default function ScannerScreen() {
     router.push('/result')
   }
 
-  const scanPhoto = async () => {
+  const handleCodes = (codes: string[]) => {
+    if (codes.length === 1) handleCode(codes[0])
+    else setChoices(codes)
+  }
+
+  const readImage = async (uri: string) => {
     try {
-      const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] })
-      if (picked.canceled) return
-      const [first] = await decodeImage(picked.assets[0].uri)
-      if (first) handleCode(first.text)
+      const found = await decodeImage(uri)
+      if (found.length) handleCodes([...new Set(found.map((code) => code.text))])
       else Alert.alert('No code found', 'Try a sharper photo with the whole code visible.')
     } catch {
       Alert.alert('Could not read that photo', 'Please choose another image.')
     }
   }
 
+  const scanPhoto = async () => {
+    try {
+      const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] })
+      if (!picked.canceled) await readImage(picked.assets[0].uri)
+    } catch {
+      Alert.alert('Could not open your photos', 'Please try again.')
+    }
+  }
+
+  const shared = useRef(readImage)
+  useEffect(() => {
+    shared.current = readImage
+  })
+  useEffect(() => {
+    device?.takeSharedImage().then((uri) => uri && shared.current(uri), () => {})
+    const subscription = device?.addListener('onSharedImage', ({ uri }) => shared.current(uri))
+    return () => subscription?.remove()
+  }, [])
+
   const TorchIcon = torch ? FlashlightOff : Flashlight
 
   return (
     <Box flex={1} backgroundColor="#07080B">
       <StatusBar style="light" />
-      <QRScannerView onCodeScanned={handleCode} torch={torch} />
+      <QRScannerView onCodesScanned={handleCodes} torch={torch} paused={choices.length > 0} />
 
       <Row position="absolute" top={insets.top + 12} left={20} right={20} justifyContent="space-between">
         <Row gap={4} backgroundColor={GLASS} borderRadius={999} paddingLeft={4} paddingRight={16} height={48}>
@@ -67,7 +91,7 @@ export default function ScannerScreen() {
         position="absolute"
         bottom={insets.bottom + 20}
         alignSelf="center"
-        gap={12}
+        gap={8}
         padding={8}
         borderRadius={999}
         backgroundColor={GLASS}
@@ -75,7 +99,7 @@ export default function ScannerScreen() {
         <IconButton
           Icon={TorchIcon}
           label={torch ? 'Turn torch off' : 'Turn torch on'}
-          size={64}
+          size={56}
           color={torch ? palettes.dark.onAccent : 'white'}
           background={torch ? palettes.dark.accent : 'rgba(255,255,255,0.1)'}
           onPress={() => setTorch((on) => !on)}
@@ -83,17 +107,25 @@ export default function ScannerScreen() {
         <IconButton
           Icon={ImageUp}
           label="Scan from a photo"
-          size={64}
+          size={56}
           color="white"
           background="rgba(255,255,255,0.1)"
           onPress={scanPhoto}
+        />
+        <IconButton
+          Icon={QrCode}
+          label="Create a code"
+          size={56}
+          color="white"
+          background="rgba(255,255,255,0.1)"
+          onPress={() => router.push('/create')}
         />
         <Tappable
           flexDirection="row"
           alignItems="center"
           gap={8}
-          height={64}
-          paddingHorizontal={24}
+          height={56}
+          paddingHorizontal={20}
           borderRadius={999}
           backgroundColor="white"
           role="button"
@@ -103,6 +135,34 @@ export default function ScannerScreen() {
           <Label color="#0B0C0F">History{count ? ` · ${count}` : ''}</Label>
         </Tappable>
       </Row>
+
+      {choices.length > 0 && (
+        <Box position="absolute" top={0} right={0} bottom={0} left={0} justifyContent="flex-end" backgroundColor="rgba(0,0,0,0.6)">
+          <Box gap={12} padding={20} paddingBottom={insets.bottom + 20} borderTopLeftRadius={28} borderTopRightRadius={28} backgroundColor="#121419">
+            <Label color="white">{choices.length} codes found. Which one?</Label>
+            {choices.slice(0, 5).map((code) => (
+              <Tappable
+                key={code}
+                padding={16}
+                borderRadius={16}
+                backgroundColor="#1C1F26"
+                role="button"
+                onPress={() => {
+                  setChoices([])
+                  handleCode(code)
+                }}
+              >
+                <Label color="white" numberOfLines={2}>
+                  {code}
+                </Label>
+              </Tappable>
+            ))}
+            <Button kind="secondary" onPress={() => setChoices([])}>
+              Cancel
+            </Button>
+          </Box>
+        </Box>
+      )}
     </Box>
   )
 }

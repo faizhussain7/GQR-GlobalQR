@@ -5,6 +5,8 @@ import { create } from "zustand";
 export interface ScanHistoryItem extends ParsedQRData {
   id: string;
   timestamp: number;
+  favourite?: boolean;
+  note?: string;
 }
 
 interface ScanStore {
@@ -19,6 +21,7 @@ interface ScanStore {
   clearHistory: () => Promise<void>;
   removeFromHistory: (id: string) => Promise<void>;
   setIsScanning: (isScanning: boolean) => void;
+  updateHistoryItem: (id: string, patch: Pick<ScanHistoryItem, "favourite" | "note">) => Promise<void>;
 }
 
 const HISTORY_STORAGE_KEY = "@qr_scan_history";
@@ -41,12 +44,13 @@ export const useScanStore = create<ScanStore>((set, get) => ({
     const currentHistory = get().scanHistory;
 
     
+    const previous = currentHistory.find((item) => item.raw === scan.raw);
     const others = currentHistory.filter((item) => item.raw !== scan.raw);
 
-    const newHistory = [historyItem, ...others].slice(
-      0,
-      MAX_HISTORY_ITEMS
-    );
+    const newHistory = [
+      { ...historyItem, favourite: previous?.favourite, note: previous?.note },
+      ...others,
+    ].filter((item, index) => index < MAX_HISTORY_ITEMS || item.favourite);
 
     set({ scanHistory: newHistory });
 
@@ -96,4 +100,15 @@ export const useScanStore = create<ScanStore>((set, get) => ({
   },
 
   setIsScanning: (isScanning) => set({ isScanning }),
+
+  updateHistoryItem: async (id, patch) => {
+    const newHistory = get().scanHistory.map((item) => (item.id === id ? { ...item, ...patch } : item));
+    set({ scanHistory: newHistory });
+
+    try {
+      await AsyncStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(newHistory));
+    } catch (error) {
+      console.error("Error updating history:", error);
+    }
+  },
 }));

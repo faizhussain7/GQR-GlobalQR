@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 import { useColorScheme } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import Intro from '../src/features/intro/Intro'
 import { useScanStore } from '../src/store/useScanStore'
 import { palettes } from '../src/ui/palette'
 import { Toast } from '../src/ui/toast'
@@ -41,9 +42,11 @@ export default function RootLayout() {
           <Stack.Screen name="result" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="history" />
           <Stack.Screen name="icons" />
+          <Stack.Screen name="create" />
           <Stack.Screen name="browser" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="browser-settings" />
         </Stack>
+        <Intro />
         <Toast />
       </TamaguiProvider>
     </GestureHandlerRootView>

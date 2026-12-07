@@ -1,41 +1,60 @@
 import * as Haptics from 'expo-haptics'
+import * as Linking from 'expo-linking'
 import { IndianRupee } from 'lucide-react-native'
-import { Image, ScrollView } from 'react-native'
-import { usePalette } from '../../../ui/palette'
-import { Box, Card, Label, Muted, Tappable } from '../../../ui/primitives'
-import { getCachedUPIApps, openUPIApp } from '../../../utils/upiHandler'
+import { useEffect, useState } from 'react'
+import { Alert, Image } from 'react-native'
+import { device, type UpiApp } from '../../../../modules/device'
+import { Button, Card, Label, Muted, Row, Tappable } from '../../../ui/primitives'
 
-export default function UPIApps({ raw }: { raw: string }) {
-  const palette = usePalette()
+const failed = () => Alert.alert('Cannot open this', 'The payment app could not be opened.')
+
+export default function UPIApps({ url, onPay }: { url: string; onPay: () => void }) {
+  const [apps, setApps] = useState<UpiApp[] | null>(null)
+
+  useEffect(() => {
+    const found = device?.getUpiApps() ?? Promise.resolve([])
+    found.then(setApps, () => setApps([]))
+  }, [])
+
+  if (!apps) return null
+
+  if (!apps.length) {
+    return (
+      <Button
+        Icon={IndianRupee}
+        onPress={() => {
+          onPay()
+          Linking.openURL(url).catch(failed)
+        }}
+      >
+        Pay with UPI app
+      </Button>
+    )
+  }
 
   return (
-    <Card paddingHorizontal={0} gap={12}>
-      <Label paddingHorizontal={20}>Pay with</Label>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16 }}>
-        {getCachedUPIApps().map((app) => (
+    <Card paddingHorizontal={12} gap={12}>
+      <Label paddingHorizontal={8}>Pay with</Label>
+      <Row flexWrap="wrap" rowGap={16}>
+        {apps.map((app) => (
           <Tappable
             key={app.packageName}
-            width={80}
+            width="25%"
             alignItems="center"
             gap={8}
             role="button"
             aria-label={`Pay with ${app.name}`}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-              openUPIApp(raw, app.name)
+              onPay()
+              device?.payWith(url, app.packageName).catch(failed)
             }}
           >
-            <Box width={56} height={56} borderRadius={18} backgroundColor="raised" alignItems="center" justifyContent="center" overflow="hidden">
-              {app.icon ? (
-                <Image source={{ uri: app.icon }} style={{ width: 56, height: 56 }} />
-              ) : (
-                <IndianRupee size={24} color={palette.color} />
-              )}
-            </Box>
+            <Image source={{ uri: app.icon }} style={{ width: 52, height: 52 }} />
             <Muted numberOfLines={1}>{app.name}</Muted>
           </Tappable>
         ))}
-      </ScrollView>
+      </Row>
     </Card>
   )
 }

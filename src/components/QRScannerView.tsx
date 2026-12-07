@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics'
 import { useFocusEffect } from 'expo-router'
 import { ScanLine } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Linking, StyleSheet, useWindowDimensions } from 'react-native'
+import { AppState, Linking, StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native'
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -80,7 +80,7 @@ function Viewfinder() {
       <Box position="absolute" top={y + size + 24} left={0} right={0} alignItems="center">
         <Box backgroundColor="rgba(0,0,0,0.55)" borderRadius={999} paddingHorizontal={16} paddingVertical={8}>
           <Label color="white" fontSize={14}>
-            Point at a QR code
+            Pinch to zoom · tap to focus
           </Label>
         </Box>
       </Box>
@@ -106,16 +106,42 @@ function Notice({ title, text, action }: { title: string; text: string; action?:
 }
 
 export default function QRScannerView({
-  onCodeScanned,
+  onCodesScanned,
   torch,
+  paused,
 }: {
-  onCodeScanned: (code: string) => void
+  onCodesScanned: (codes: string[]) => void
   torch: boolean
+  paused: boolean
 }) {
   const { hasPermission, requestPermission } = useCameraPermission()
   const device = useCameraDevice('back')
   const [focused, setFocused] = useState(true)
+  const [foreground, setForeground] = useState(AppState.currentState === 'active')
+  const [cameraError, setCameraError] = useState<string | null>(null)
   const locked = useRef(false)
+  const camera = useRef<Camera>(null)
+  const touch = useRef<{ x: number; y: number; at: number } | null>(null)
+
+  const wasPaused = useRef(false)
+  useEffect(() => {
+    if (paused) {
+      wasPaused.current = true
+      return
+    }
+    if (!wasPaused.current) return
+    wasPaused.current = false
+    const timer = setTimeout(() => (locked.current = false), 1500)
+    return () => clearTimeout(timer)
+  }, [paused])
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      setForeground(state === 'active')
+      if (state === 'active') setCameraError(null)
+    })
+    return () => subscription.remove()
+  }, [])
 
   useFocusEffect(
     useCallback(() => {
@@ -125,13 +151,28 @@ export default function QRScannerView({
     }, [])
   )
 
-  const handleValue = (value: string) => {
-    if (!focused || locked.current) return
+  const handleValues = (values: string[]) => {
+    if (!focused || paused || locked.current) return
     locked.current = true
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    onCodeScanned(value)
+    onCodesScanned([...new Set(values)])
   }
-  const onValue = useRunOnJS(handleValue, [focused, onCodeScanned])
+  const onValues = useRunOnJS(handleValues, [focused, paused, onCodesScanned])
+
+  const touchStart = ({ nativeEvent }: GestureResponderEvent) => {
+    touch.current =
+      nativeEvent.touches.length === 1
+        ? { x: nativeEvent.locationX, y: nativeEvent.locationY, at: Date.now() }
+        : null
+  }
+
+  const touchEnd = ({ nativeEvent }: GestureResponderEvent) => {
+    const start = touch.current
+    touch.current = null
+    if (!start || !device?.supportsFocus || Date.now() - start.at > 250) return
+    if (Math.hypot(nativeEvent.locationX - start.x, nativeEvent.locationY - start.y) > 12) return
+    camera.current?.focus({ x: start.x, y: start.y }).catch(() => {})
+  }
 
   const frameProcessor = useFrameProcessor(
     (frame) => {
@@ -140,10 +181,10 @@ export default function QRScannerView({
       const now = performance.now()
       if (now - (state.lastScanAt ?? 0) < SCAN_INTERVAL_MS) return
       state.lastScanAt = now
-      const [first] = scanFrame(frame)
-      if (first) onValue(first.text)
+      const found = scanFrame(frame)
+      if (found.length) onValues(found.map((code) => code.text))
     },
-    [onValue]
+    [onValues]
   )
 
   if (!hasPermission) {
@@ -165,16 +206,35 @@ export default function QRScannerView({
     return <Notice title="No camera found" text="This device has no back camera available." />
   }
 
+  if (cameraError) {
+    return (
+      <Notice
+        title="Camera is blocked"
+        text={
+          cameraError === 'system/camera-is-restricted'
+            ? 'Your phone is not allowing the camera. Check that Camera access is on in quick settings, then try again. You can still scan from a photo.'
+            : 'The camera could not start. Close other apps that use it, then try again.'
+        }
+        action={{ label: 'Try again', run: () => setCameraError(null) }}
+      />
+    )
+  }
+
   return (
     <Box flex={1} backgroundColor="black">
-      <Camera
-        style={StyleSheet.absoluteFill}
-        device={device}
-        isActive={focused}
-        pixelFormat="yuv"
-        frameProcessor={frameProcessor}
-        torch={torch && device.hasTorch ? 'on' : 'off'}
-      />
+      <View style={StyleSheet.absoluteFill} onTouchStart={touchStart} onTouchEnd={touchEnd}>
+        <Camera
+          ref={camera}
+          style={StyleSheet.absoluteFill}
+          device={device}
+          isActive={focused && foreground}
+          onError={(error) => setCameraError(error.code)}
+          pixelFormat="yuv"
+          frameProcessor={frameProcessor}
+          torch={torch && device.hasTorch ? 'on' : 'off'}
+          enableZoomGesture
+        />
+      </View>
       <Viewfinder />
     </Box>
   )

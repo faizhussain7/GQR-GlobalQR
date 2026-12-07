@@ -1,12 +1,13 @@
 import * as Linking from 'expo-linking'
 import { router as navigation, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { Copy, Eye, EyeOff, ExternalLink, Globe, Mail, MessageSquare, Phone, ScanLine, Share2 } from 'lucide-react-native'
+import { CalendarPlus, Copy, Eye, EyeOff, ExternalLink, Globe, Mail, MapPin, MessageSquare, Phone, ScanLine, Search, Share2, UserPlus, Wifi } from 'lucide-react-native'
 import { useState } from 'react'
-import { Alert, Share } from 'react-native'
+import { Alert, Platform, Share } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useBrowserStore } from '../../../store/useBrowserStore'
+import { device } from '../../../../modules/device'
+import { SEARCH_ENGINES, useBrowserStore } from '../../../store/useBrowserStore'
 import { useScanStore } from '../../../store/useScanStore'
 import { Header, useCollapsingHeader, useHeaderHeight } from '../../../ui/Header'
 import { usePalette } from '../../../ui/palette'
@@ -14,8 +15,10 @@ import { Body, Box, Button, Card, IconButton, Muted, Row, Screen, Tappable, Titl
 import { headline, QR_TYPES } from '../../../ui/qrTypes'
 import { copy } from '../../../ui/toast'
 import type { ParsedQRData } from '../../../utils/qrParser'
-import { formatAmount } from '../../../utils/upiHandler'
-import UPIApps from '../components/UPIApps'
+import { checkLink } from '../../../utils/linkSafety'
+import { formatAmount } from '../../../utils/upi'
+import PaymentCheck from '../components/PaymentCheck'
+import Warnings from '../components/Warnings'
 
 type Field = { label: string; value?: string; secret?: boolean }
 
@@ -49,6 +52,16 @@ function fields({ type, data, raw }: ParsedQRData): Field[] {
       { label: 'To', value: data.phone },
       { label: 'Message', value: data.body },
     ],
+    GEO: [
+      { label: 'Place', value: data.label },
+      { label: 'Coordinates', value: `${data.latitude}, ${data.longitude}` },
+    ],
+    EVENT: [
+      { label: 'Title', value: data.title },
+      { label: 'Where', value: data.location },
+      { label: 'Starts', value: data.start && new Date(data.start).toLocaleString() },
+      { label: 'Ends', value: data.end && new Date(data.end).toLocaleString() },
+    ],
     TEXT: [{ label: 'Content', value: raw }],
   }
   return all[type].filter((f) => f.value)
@@ -57,25 +70,52 @@ function fields({ type, data, raw }: ParsedQRData): Field[] {
 const open = (url: string) =>
   Linking.openURL(url).catch(() => Alert.alert('Cannot open this', 'No app on this device can handle it.'))
 
+const unavailable = () => Alert.alert('Cannot do that here', 'No app on this device can handle it.')
+
+const browse = (url: string) => navigation.push({ pathname: '/browser', params: { url } })
+
+async function joinWifi(data: Record<string, any>) {
+  try {
+    const added = await device?.addWifi(data.ssid, data.password, data.security, data.hidden)
+    if (added) return
+  } catch {}
+  if (data.password) await copy(data.password, 'Password copied')
+  Alert.alert('Join from Wi-Fi settings', `Choose "${data.ssid}" in your Wi-Fi settings.`)
+}
+
 function actions({ type, data, raw }: ParsedQRData) {
+  const android = Platform.OS === 'android' && device != null
   switch (type) {
-    case 'URL':
+    case 'URL': {
+      const label = checkLink(data.url).length ? 'Open anyway' : 'Open link'
       return useBrowserStore.getState().settings.openLinksInApp
         ? [
-            {
-              label: 'Open link',
-              Icon: Globe,
-              run: () => navigation.push({ pathname: '/browser', params: { url: data.url } }),
-            },
+            { label, Icon: Globe, run: () => browse(data.url) },
             { label: 'System', Icon: ExternalLink, run: () => open(data.url) },
           ]
-        : [{ label: 'Open link', Icon: ExternalLink, run: () => open(data.url) }]
+        : [{ label, Icon: ExternalLink, run: () => open(data.url) }]
+    }
     case 'WIFI':
-      return data.password
-        ? [{ label: 'Copy password', Icon: Copy, run: () => copy(data.password, 'Password copied') }]
-        : []
+      return [
+        ...(android && data.ssid ? [{ label: 'Join network', Icon: Wifi, run: () => joinWifi(data) }] : []),
+        ...(data.password
+          ? [{ label: 'Copy password', Icon: Copy, run: () => copy(data.password, 'Password copied') }]
+          : []),
+      ]
     case 'VCARD':
       return [
+        ...(android
+          ? [
+              {
+                label: 'Save contact',
+                Icon: UserPlus,
+                run: () =>
+                  device
+                    ?.addContact(data.name ?? '', data.phone ?? '', data.email ?? '', data.organization ?? '')
+                    .catch(unavailable),
+              },
+            ]
+          : []),
         ...(data.phone ? [{ label: 'Call', Icon: Phone, run: () => open(`tel:${data.phone}`) }] : []),
         ...(data.email ? [{ label: 'Email', Icon: Mail, run: () => open(`mailto:${data.email}`) }] : []),
       ]
@@ -91,8 +131,30 @@ function actions({ type, data, raw }: ParsedQRData) {
           run: () => open(`sms:${data.phone}${data.body ? `?body=${encodeURIComponent(data.body)}` : ''}`),
         },
       ]
-    case 'TEXT':
-      return [{ label: 'Copy text', Icon: Copy, run: () => copy(raw) }]
+    case 'GEO':
+      return [{ label: 'Open map', Icon: MapPin, run: () => open(raw) }]
+    case 'EVENT':
+      return android && data.start
+        ? [
+            {
+              label: 'Add to calendar',
+              Icon: CalendarPlus,
+              run: () =>
+                device
+                  ?.addEvent(data.title, data.location, data.start, data.end ?? data.start + 3600000)
+                  .catch(unavailable),
+            },
+          ]
+        : []
+    case 'TEXT': {
+      const search = SEARCH_ENGINES[useBrowserStore.getState().settings.searchEngine].url
+      return [
+        ...(/^\d{8,14}$/.test(raw)
+          ? [{ label: 'Search product', Icon: Search, run: () => browse(search + raw) }]
+          : []),
+        { label: 'Copy text', Icon: Copy, run: () => copy(raw) },
+      ]
+    }
     default:
       return []
   }
@@ -139,6 +201,7 @@ export default function ResultScreen() {
   const amount = scan.type === 'UPI' && scan.data.am ? formatAmount(scan.data.am, scan.data.cu) : null
   const rows = fields(scan)
   const [primary, ...others] = actions(scan)
+  const warnings = scan.type === 'URL' ? checkLink(scan.data.url) : []
 
   return (
     <Screen>
@@ -146,6 +209,7 @@ export default function ResultScreen() {
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: headerHeight, paddingHorizontal: 20, paddingBottom: 24, gap: 16 }}
       >
         <Animated.View entering={FadeInDown.duration(350)}>
@@ -165,20 +229,26 @@ export default function ResultScreen() {
           </Box>
         </Animated.View>
 
+        {warnings.length > 0 && <Warnings messages={warnings} />}
+
+        {scan.type === 'UPI' && <PaymentCheck key={scan.raw} raw={scan.raw} data={scan.data} />}
+
         {primary && (
-          <Row gap={12}>
-            <Button flex={1} Icon={primary.Icon} onPress={primary.run}>
+          <Box gap={12}>
+            <Button Icon={primary.Icon} onPress={primary.run}>
               {primary.label}
             </Button>
-            {others.map((a) => (
-              <Button key={a.label} flex={1} kind="secondary" Icon={a.Icon} onPress={a.run}>
-                {a.label}
-              </Button>
-            ))}
-          </Row>
+            {others.length > 0 && (
+              <Row gap={12}>
+                {others.map((a) => (
+                  <Button key={a.label} flex={1} kind="secondary" Icon={a.Icon} onPress={a.run}>
+                    {a.label}
+                  </Button>
+                ))}
+              </Row>
+            )}
+          </Box>
         )}
-
-        {scan.type === 'UPI' && <UPIApps raw={scan.raw} />}
 
         {rows.length > 0 && (
           <Animated.View entering={FadeInDown.delay(80).duration(350)}>
