@@ -1,9 +1,11 @@
 import { useFocusEffect, useRouter } from 'expo-router'
+import * as ImagePicker from 'expo-image-picker'
 import { StatusBar } from 'expo-status-bar'
-import { Flashlight, FlashlightOff, History, Shapes } from 'lucide-react-native'
+import { Flashlight, FlashlightOff, History, ImageUp, Shapes } from 'lucide-react-native'
 import { useCallback, useState } from 'react'
-import { Image } from 'react-native'
+import { Alert, Image } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { decodeImage } from '../../../../modules/zxing'
 import QRScannerView from '../../../components/QRScannerView'
 import { useScanStore } from '../../../store/useScanStore'
 import { palettes } from '../../../ui/palette'
@@ -26,6 +28,18 @@ export default function ScannerScreen() {
     setCurrentScan(parsed)
     addToHistory(parsed)
     router.push('/result')
+  }
+
+  const scanPhoto = async () => {
+    try {
+      const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] })
+      if (picked.canceled) return
+      const [first] = await decodeImage(picked.assets[0].uri)
+      if (first) handleCode(first.text)
+      else Alert.alert('No code found', 'Try a sharper photo with the whole code visible.')
+    } catch {
+      Alert.alert('Could not read that photo', 'Please choose another image.')
+    }
   }
 
   const TorchIcon = torch ? FlashlightOff : Flashlight
@@ -62,6 +76,14 @@ export default function ScannerScreen() {
           color={torch ? palettes.dark.onAccent : 'white'}
           background={torch ? palettes.dark.accent : 'rgba(255,255,255,0.1)'}
           onPress={() => setTorch((on) => !on)}
+        />
+        <IconButton
+          Icon={ImageUp}
+          label="Scan from a photo"
+          size={64}
+          color="white"
+          background="rgba(255,255,255,0.1)"
+          onPress={scanPhoto}
         />
         <Tappable
           flexDirection="row"

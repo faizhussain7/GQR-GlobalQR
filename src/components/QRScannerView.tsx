@@ -12,7 +12,15 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import Svg, { Path } from 'react-native-svg'
-import { Camera, useCameraDevice, useCameraPermission, useCodeScanner } from 'react-native-vision-camera'
+import {
+  Camera,
+  runAtTargetFps,
+  useCameraDevice,
+  useCameraPermission,
+  useFrameProcessor,
+} from 'react-native-vision-camera'
+import { useRunOnJS } from 'react-native-worklets-core'
+import { scanFrame } from '../../modules/zxing'
 import { palettes } from '../ui/palette'
 import { Body, Box, Button, Label, Title } from '../ui/primitives'
 
@@ -24,7 +32,6 @@ const roundedSquare = (x: number, y: number, s: number, r: number) =>
   `M${x + r} ${y}H${x + s - r}A${r} ${r} 0 0 1 ${x + s} ${y + r}V${y + s - r}A${r} ${r} 0 0 1 ${x + s - r} ${y + s}` +
   `H${x + r}A${r} ${r} 0 0 1 ${x} ${y + s - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`
 
-/** Four rounded corners, echoing the finder squares in the logo. */
 const corners = (x: number, y: number, s: number, r: number) =>
   `M${x} ${y + r + ARM}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}H${x + r + ARM}` +
   `M${x + s - r - ARM} ${y}H${x + s - r}A${r} ${r} 0 0 1 ${x + s} ${y + r}V${y + r + ARM}` +
@@ -110,7 +117,6 @@ export default function QRScannerView({
   const [focused, setFocused] = useState(true)
   const locked = useRef(false)
 
-  // Pause the camera on other screens, and accept a new scan on return.
   useFocusEffect(
     useCallback(() => {
       locked.current = false
@@ -119,16 +125,25 @@ export default function QRScannerView({
     }, [])
   )
 
-  const codeScanner = useCodeScanner({
-    codeTypes: ['qr', 'ean-13'],
-    onCodeScanned: (codes) => {
-      const value = codes[0]?.value
-      if (!value || locked.current) return
-      locked.current = true
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-      onCodeScanned(value)
+  const handleValue = (value: string) => {
+    if (!focused || locked.current) return
+    locked.current = true
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    onCodeScanned(value)
+  }
+  const onValue = useRunOnJS(handleValue, [focused, onCodeScanned])
+
+  const frameProcessor = useFrameProcessor(
+    (frame) => {
+      'worklet'
+      runAtTargetFps(8, () => {
+        'worklet'
+        const [first] = scanFrame(frame)
+        if (first) onValue(first.text)
+      })
     },
-  })
+    [onValue]
+  )
 
   if (!hasPermission) {
     return (
@@ -155,7 +170,8 @@ export default function QRScannerView({
         style={StyleSheet.absoluteFill}
         device={device}
         isActive={focused}
-        codeScanner={codeScanner}
+        pixelFormat="yuv"
+        frameProcessor={frameProcessor}
         torch={torch && device.hasTorch ? 'on' : 'off'}
       />
       <Viewfinder />

@@ -59,7 +59,7 @@
         "react-native-vision-camera",
         {
           "cameraPermissionText": "GlobalQR needs access to your Camera to scan QR codes.",
-          "enableCodeScanner": true
+          "enableCodeScanner": false
         }
       ],
       "expo-web-browser",
@@ -106,6 +106,15 @@
             }
           }
         ]
+      ],
+      "./modules/zxing/app.plugin.js",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "GlobalQR needs access to your Photos to scan QR codes from images.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

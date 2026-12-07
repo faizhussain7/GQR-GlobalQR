@@ -1,6 +1,6 @@
 # GlobalQR
 
-> Universal QR Scanner with C++ native modules
+> Universal QR scanner powered by zxing-cpp
 
 [![Expo](https://img.shields.io/badge/Expo-58-000020?style=flat-square&logo=expo)](https://expo.dev)
 [![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?style=flat-square&logo=react)](https://reactnative.dev)
@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-blue?style=flat-square)]()
 
-GlobalQR is a high-performance QR scanner built with Expo and React Native. It supports all major QR code types with C++ native modules for <50ms decoding.
+GlobalQR is a high-performance QR scanner built with Expo and React Native. Codes are decoded natively with zxing-cpp on Android and iOS.
 
 <div align="center">
 
@@ -22,7 +22,7 @@ GlobalQR is a high-performance QR scanner built with Expo and React Native. It s
 ## Features
 
 - Scan all QR code types (UPI, URL, WiFi, vCard, Email, Phone, SMS, Text)
-- C++ native modules (ZXing + OpenCV) for lightning-fast decoding
+- Native zxing-cpp decoding from the camera or a saved photo
 - Tamagui 3 design system with custom light and dark themes
 - Light and dark mode support
 - Scan history with timestamps
@@ -37,7 +37,7 @@ GlobalQR is a high-performance QR scanner built with Expo and React Native. It s
 | Framework | Expo | 58 |
 | Runtime | React Native | 0.88 |
 | UI | Tamagui | 3.2.1 |
-| Native | C++ with JSI & TurboModules | Custom |
+| Decoding | zxing-cpp (local Expo module) | 2.3.0 |
 | Camera | react-native-vision-camera | 4.7.2 |
 | State | Zustand | 5.0.2 |
 | Animations | Reanimated | 4.7 |
@@ -74,32 +74,26 @@ npx expo run:ios
 
 ## Native Modules
 
-C++ modules for QR decoding and image processing:
+[`modules/zxing`](modules/zxing) is a local Expo module around [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp):
 
-- `QRScannerModule`: ZXing-based QR decoding (<50ms)
-- `ImageProcessorModule`: OpenCV-powered image enhancement
+- `scanFrame(frame)`: VisionCamera frame processor for live scanning
+- `decodeImage(uri)`: reads codes from a photo
 
-Build with CMake:
-
-```bash
-cd cpp
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-```
+It builds with the app. A development build is required (not Expo Go).
 
 ## Project Structure
 
 ```
 gqr-globalqr/
-├── app/                    # Expo Router
+├── app/                # Expo Router screens
 ├── src/
-│   ├── components/ui/     # Tamagui components
-│   ├── features/          # Scanner, Result, History
-│   ├── native/            # Native module wrappers
-│   ├── store/             # Zustand store
-│   └── theme/             # Tamagui configuration
-├── cpp/                    # C++ native modules
-└── assets/                 # Brand assets
+│   ├── components/     # Camera scanner
+│   ├── features/       # Scanner, result, history, icons
+│   ├── store/          # Zustand stores
+│   ├── ui/             # Tamagui design system
+│   └── utils/          # QR parsing and UPI
+├── modules/zxing/      # Native zxing-cpp module
+└── assets/             # Logos
 ```
 
 ## Contributing
