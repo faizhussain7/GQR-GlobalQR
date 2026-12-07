@@ -14,7 +14,6 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg'
 import {
   Camera,
-  runAtTargetFps,
   useCameraDevice,
   useCameraPermission,
   useFrameProcessor,
@@ -27,6 +26,7 @@ import { Body, Box, Button, Label, Title } from '../ui/primitives'
 const { accent } = palettes.dark
 const RADIUS = 32
 const ARM = 36
+const SCAN_INTERVAL_MS = 125
 
 const roundedSquare = (x: number, y: number, s: number, r: number) =>
   `M${x + r} ${y}H${x + s - r}A${r} ${r} 0 0 1 ${x + s} ${y + r}V${y + s - r}A${r} ${r} 0 0 1 ${x + s - r} ${y + s}` +
@@ -136,11 +136,12 @@ export default function QRScannerView({
   const frameProcessor = useFrameProcessor(
     (frame) => {
       'worklet'
-      runAtTargetFps(8, () => {
-        'worklet'
-        const [first] = scanFrame(frame)
-        if (first) onValue(first.text)
-      })
+      const state = global as unknown as { lastScanAt?: number }
+      const now = performance.now()
+      if (now - (state.lastScanAt ?? 0) < SCAN_INTERVAL_MS) return
+      state.lastScanAt = now
+      const [first] = scanFrame(frame)
+      if (first) onValue(first.text)
     },
     [onValue]
   )
