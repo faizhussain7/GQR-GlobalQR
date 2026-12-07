@@ -41,7 +41,6 @@ export const useScanStore = create<ScanStore>((set, get) => ({
     const currentHistory = get().scanHistory;
 
     
-    // Scanning the same code again moves it to the top instead of adding a copy.
     const others = currentHistory.filter((item) => item.raw !== scan.raw);
 
     const newHistory = [historyItem, ...others].slice(

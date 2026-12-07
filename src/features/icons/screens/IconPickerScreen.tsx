@@ -10,7 +10,6 @@ import { Header, useCollapsingHeader, useHeaderHeight } from '../../../ui/Header
 import { usePalette } from '../../../ui/palette'
 import { Body, Box, Label, Row, Screen, Tappable } from '../../../ui/primitives'
 
-// `name: null` is the default icon. Other names must match app.json.
 const ICONS = [
   { name: null, label: 'Code Q', preview: require('../../../../assets/logos/1-code-q/icon.png') },
   { name: 'PatternQ', label: 'Pattern Q', preview: require('../../../../assets/logos/2-pattern-q/icon.png') },

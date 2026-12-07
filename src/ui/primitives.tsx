@@ -120,7 +120,6 @@ export function IconButton({
   )
 }
 
-/** A soft square in the type's tint; the icon stays dark for contrast. */
 export function TypeTile({ Icon, tint, size = 48 }: { Icon: LucideIcon; tint: string; size?: number }) {
   return (
     <Box

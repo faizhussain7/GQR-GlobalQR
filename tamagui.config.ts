@@ -24,7 +24,6 @@ const config = createTamagui({
   defaultFont: 'body',
   fonts: {
     body: font('System'),
-    // Loaded in app/_layout.tsx
     heading: font('SpaceGrotesk_700Bold'),
     medium: font('SpaceGrotesk_500Medium'),
   },

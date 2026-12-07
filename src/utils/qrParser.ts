@@ -62,7 +62,6 @@ export function parseQRCodeContent(content: string): ParsedQRData {
     return {
       type: 'SMS',
       raw: trimmedContent,
-      // "sms:...?body=" is a URL and percent-encoded; "SMSTO:" is plain text.
       data: { phone: sms[1], body: /\?body=/i.test(trimmedContent) ? decodeText(sms[2]) : sms[2] },
     };
   }
@@ -107,7 +106,6 @@ function parseEmailContent(mailto: string) {
   };
 }
 
-// Fields may come in any order, and optional ones may be missing.
 function parseWiFiContent(wifiString: string) {
   const fields: Record<string, string> = {};
   for (const [, key, value] of wifiString.slice(5).matchAll(/([TSPH]):((?:\\.|[^;])*)/gi)) {
@@ -133,7 +131,6 @@ function parseVCardContent(vcardString: string) {
   const data: any = {};
 
   for (const line of vcardString.split(/\r?\n/)) {
-    // Phone exports add a group and parameters: "item1.TEL;TYPE=CELL:+1..."
     const match = line.match(/^(?:[\w-]+\.)?([A-Za-z]+)(?:;[^:]*)?:(.*)$/);
     const key = match && keys[match[1].toUpperCase()];
     if (match && key && !data[key]) data[key] = match[2].trim();

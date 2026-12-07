@@ -47,3 +47,10 @@ skills/
 .githooks/
 MASTER_PLAN.md
 prompt.md
+
+# local module build output
+modules/*/android/build/
+modules/*/android/.gradle/
+
+# local QR test codes
+qr-tests/

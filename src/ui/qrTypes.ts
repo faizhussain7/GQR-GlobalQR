@@ -1,7 +1,6 @@
 import { IndianRupee, Link2, Mail, MessageSquare, Phone, Text, UserRound, Wifi } from 'lucide-react-native'
 import type { QRType } from '../utils/qrParser'
 
-// Every type has an icon and a label, so colour is never the only signal.
 export const QR_TYPES = {
   UPI: { label: 'UPI payment', short: 'Pay', tint: '#7BE495', Icon: IndianRupee },
   URL: { label: 'Website', short: 'Links', tint: '#8FB8FF', Icon: Link2 },
@@ -13,7 +12,6 @@ export const QR_TYPES = {
   TEXT: { label: 'Text', short: 'Text', tint: '#D8D8CE', Icon: Text },
 } satisfies Record<QRType, { label: string; short: string; tint: string; Icon: typeof Text }>
 
-/** The one line that best identifies a scan. */
 export function headline(type: QRType, data: Record<string, any>, raw: string): string {
   switch (type) {
     case 'UPI':

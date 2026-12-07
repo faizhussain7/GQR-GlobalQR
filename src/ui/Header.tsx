@@ -15,8 +15,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { usePalette } from './palette'
 import { Box, IconButton, Label, Row, Title } from './primitives'
 
-const BAR = 64 // back button row
-const LARGE = 56 // large title, which collapses into the bar
+const BAR = 64
+const LARGE = 56
 
 function progress(y: number, from: number, to: number) {
   'worklet'
@@ -28,22 +28,16 @@ export function useCollapsingHeader() {
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.set(event.contentOffset.y)
   })
-  // Call after jumping the list back to the top.
   const reset = () => {
     scrollY.set(0)
   }
   return { scrollY, onScroll, reset }
 }
 
-/** Space the scrolling content must leave at the top. `below` is the height of pinned extras. */
 export function useHeaderHeight(below = 0) {
   return useSafeAreaInsets().top + BAR + LARGE + below
 }
 
-/**
- * Floats over the content, so collapsing never changes the list's layout (no jitter).
- * `children` stay pinned under the title.
- */
 export function Header({
   title,
   right,
@@ -61,7 +55,6 @@ export function Header({
   const palette = usePalette()
   const { top } = useSafeAreaInsets()
 
-  // Each style reads scrollY itself, so Reanimated re-runs it as the list scrolls.
   const backdrop = useAnimatedStyle(() => ({
     height: top + BAR + LARGE + below - clamp(scrollY.get(), 0, LARGE),
   }))

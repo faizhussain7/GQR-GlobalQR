@@ -1,6 +1,5 @@
 import { useColorScheme } from 'react-native'
 
-// Ink and paper from the logo, plus one "signal" lime used only for the main action.
 const light = {
   background: '#F4F4EF',
   color: '#0B0C0F',
@@ -31,7 +30,6 @@ const dark: typeof light = {
 
 export const palettes = { light, dark }
 
-/** Raw colour strings, for icons and other non-Tamagui props. */
 export function usePalette() {
   return palettes[useColorScheme() === 'dark' ? 'dark' : 'light']
 }
