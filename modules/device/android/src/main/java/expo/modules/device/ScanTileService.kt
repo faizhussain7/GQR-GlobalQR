@@ -31,3 +31,11 @@ class ScanTileService : LaunchTileService() {
 class MyCodeTileService : LaunchTileService() {
   override fun target() = Intent(Intent.ACTION_VIEW, Uri.parse("globalqr://my-code")).setPackage(packageName)
 }
+
+class PhotoTileService : LaunchTileService() {
+  override fun target() = Shortcuts.intent(this, "globalqr://shortcut?action=photo")
+}
+
+class CreateTileService : LaunchTileService() {
+  override fun target() = Shortcuts.intent(this, "globalqr://shortcut?action=create")
+}

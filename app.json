@@ -9,14 +9,21 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.faizhussain7.globalqr",
+      "bundleIdentifier": "com.mfhappstudio.globalqr",
       "infoPlist": {
         "NSCameraUsageDescription": "GlobalQR needs access to your Camera to scan QR codes and barcodes.",
         "NSPhotoLibraryUsageDescription": "GlobalQR needs access to your Photos to scan QR codes from images.",
         "NSContactsUsageDescription": "GlobalQR adds a contact from a code when you ask it to.",
         "NSCalendarsUsageDescription": "GlobalQR adds an event from a code when you ask it to.",
         "NSCalendarsWriteOnlyAccessUsageDescription": "GlobalQR adds an event from a code when you ask it to.",
-        "LSApplicationQueriesSchemes": ["bhim", "credpay", "gpay", "paytmmp", "phonepe", "upi"]
+        "LSApplicationQueriesSchemes": [
+          "bhim",
+          "credpay",
+          "gpay",
+          "paytmmp",
+          "phonepe",
+          "upi"
+        ]
       },
       "icon": {
         "light": "./assets/logos/1-code-q/icon.png",
@@ -36,18 +43,25 @@
       "intentFilters": [
         {
           "action": "SEND",
-          "category": ["DEFAULT"],
-          "data": [{ "mimeType": "image/*" }]
+          "category": [
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "mimeType": "image/*"
+            }
+          ]
         }
       ],
       "predictiveBackGestureEnabled": false,
-      "package": "com.faizhussain7.globalqr"
+      "package": "com.mfhappstudio.globalqr"
     },
     "web": {
       "output": "static",
       "favicon": "./assets/logos/1-code-q/favicon.png"
     },
     "plugins": [
+      "./modules/device/app.plugin.js",
       "expo-router",
       [
         "expo-splash-screen",
@@ -69,7 +83,6 @@
           "enableCodeScanner": false
         }
       ],
-      "expo-web-browser",
       [
         "expo-alternate-app-icons",
         [
@@ -122,7 +135,22 @@
           "cameraPermission": "GlobalQR needs access to your Camera to scan QR codes.",
           "microphonePermission": false
         }
-      ]
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "enablePngCrunchInReleaseBuilds": true,
+            "enableBundleCompression": false,
+            "useLegacyPackaging": false,
+            "gifEnabled": false,
+            "extraProguardRules": "-keep class com.mrousavy.camera.** { *; }\n-keep class com.worklets.** { *; }\n-keep class expo.modules.device.** { *; }\n-keepattributes SourceFile,LineNumberTable"
+          }
+        }
+      ],
+      "./plugins/ios-release.js"
     ],
     "experiments": {
       "typedRoutes": true,

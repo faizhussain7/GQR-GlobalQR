@@ -1,4 +1,4 @@
-import * as Haptics from 'expo-haptics'
+import * as Haptics from '../../../ui/haptics'
 import * as Linking from 'expo-linking'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
@@ -23,16 +23,20 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react-native'
-import { useCallback, useRef, useState } from 'react'
-import { Alert, BackHandler, Modal, Pressable, ScrollView, Share, StyleSheet, TextInput } from 'react-native'
-import Animated, { FadeInDown } from 'react-native-reanimated'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { BackHandler, ScrollView, Share, StyleSheet } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { WebView, type WebViewNavigation } from 'react-native-webview'
 import { useBrowserStore, type Page } from '../../../store/useBrowserStore'
+import { EASE_OUT, Pop, rise } from '../../../ui/motion'
+import { Input } from '../../../ui/Input'
 import { usePalette } from '../../../ui/palette'
+import { Sheet } from '../../../ui/Sheet'
 import { Box, IconButton, Label, Muted, Row, Screen, Tappable, Title, TypeTile } from '../../../ui/primitives'
 import { copy } from '../../../ui/toast'
 import { hostOf, isWebUrl, toUrl } from '../url'
+import { showDialog } from '../../../ui/dialog'
 
 const DESKTOP_AGENT =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
@@ -44,29 +48,40 @@ function PageList({ title, pages, onOpen }: { title: string; pages: Page[]; onOp
   return (
     <Box gap={8}>
       <Muted role="heading">{title}</Muted>
-      {pages.map((page) => (
-        <Tappable
-          key={page.url}
-          flexDirection="row"
-          alignItems="center"
-          gap={12}
-          padding={12}
-          borderRadius={20}
-          backgroundColor="surface"
-          borderWidth={1}
-          borderColor="line"
-          role="link"
-          onPress={() => onOpen(page.url)}
-        >
-          <TypeTile Icon={Globe} tint="#8FB8FF" size={40} />
-          <Box flex={1}>
-            <Label numberOfLines={1}>{page.title || hostOf(page.url)}</Label>
-            <Muted numberOfLines={1}>{hostOf(page.url)}</Muted>
-          </Box>
-        </Tappable>
+      {pages.map((page, index) => (
+        <Animated.View key={page.url} entering={rise(index)}>
+          <Tappable
+            flexDirection="row"
+            alignItems="center"
+            gap={12}
+            padding={12}
+            borderRadius={20}
+            backgroundColor="surface"
+            borderWidth={1}
+            borderColor="line"
+            role="link"
+            onPress={() => onOpen(page.url)}
+          >
+            <TypeTile Icon={Globe} tint="#8FB8FF" size={40} />
+            <Box flex={1}>
+              <Label numberOfLines={1}>{page.title || hostOf(page.url)}</Label>
+              <Muted numberOfLines={1}>{hostOf(page.url)}</Muted>
+            </Box>
+          </Tappable>
+        </Animated.View>
       ))}
     </Box>
   )
+}
+
+function ProgressBar({ progress }: { progress: number }) {
+  const palette = usePalette()
+  const value = useSharedValue(0.06)
+  useEffect(() => {
+    value.set(withTiming(Math.max(progress, 0.06), { duration: 200, easing: EASE_OUT }))
+  }, [progress, value])
+  const style = useAnimatedStyle(() => ({ transform: [{ scaleX: value.get() }] }))
+  return <Animated.View style={[styles.progress, { backgroundColor: palette.accent }, style]} />
 }
 
 function ToolButton({
@@ -97,7 +112,7 @@ export default function BrowserScreen() {
   const { settings, bookmarks, history, set, toggleBookmark, visit } = useBrowserStore()
 
   const initial = params.url && isWebUrl(params.url) ? params.url : null
-  const web = useRef<WebView>(null)
+  const web = useRef<WebView<object>>(null)
   const allowedInsecure = useRef(new Set<string>())
   const [target, setTarget] = useState<{ url: string | null; load: number }>({ url: initial, load: 0 })
   const [nav, setNav] = useState<{ url: string; title: string; back: boolean; forward: boolean; loading: boolean }>({
@@ -117,6 +132,7 @@ export default function BrowserScreen() {
 
   const go = (url: string) => {
     setTyping(null)
+    setProgress(0)
     setNav({ url, title: '', back: false, forward: false, loading: true })
     setTarget((t) => ({ url, load: t.url === url ? t.load + 1 : t.load }))
   }
@@ -129,12 +145,16 @@ export default function BrowserScreen() {
   useFocusEffect(
     useCallback(() => {
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (menu) {
+          setMenu(false)
+          return true
+        }
         if (!nav.back || !target.url) return false
         web.current?.goBack()
         return true
       })
       return () => sub.remove()
-    }, [nav.back, target.url])
+    }, [menu, nav.back, target.url])
   )
 
   const onNavigate = (state: WebViewNavigation) => {
@@ -154,7 +174,7 @@ export default function BrowserScreen() {
     if (isWebUrl(url)) {
       const host = hostOf(url)
       if (!url.startsWith('http:') || !settings.blockInsecure || allowedInsecure.current.has(host)) return true
-      Alert.alert('Connection is not secure', `${host} does not use HTTPS. Others could read what you send.`, [
+      showDialog('Connection is not secure', `${host} does not use HTTPS. Others could read what you send.`, [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Open anyway',
@@ -169,21 +189,21 @@ export default function BrowserScreen() {
     }
 
     if (EXTERNAL.test(url)) {
-      Alert.alert('Open another app?', url.slice(0, 120), [
+      showDialog('Open another app?', url.slice(0, 120), [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Open', onPress: () => Linking.openURL(url).catch(() => Alert.alert('No app can open this')) },
+        { text: 'Open', onPress: () => Linking.openURL(url).catch(() => showDialog('No app can open this')) },
       ])
     }
     return false
   }
 
-  const actions: { label: string; Icon: LucideIcon; run: () => void; on?: boolean; needsPage?: boolean }[] = [
+  const actions: { label: string; Icon: LucideIcon; run?: () => void; on?: boolean; needsPage?: boolean }[] = [
     { label: 'Share', Icon: Share2, needsPage: true, run: () => Share.share({ message: nav.url }) },
     { label: 'Copy link', Icon: Copy, needsPage: true, run: () => copy(nav.url, 'Link copied') },
     { label: 'Open in system browser', Icon: ExternalLink, needsPage: true, run: () => Linking.openURL(nav.url) },
     { label: 'Desktop site', Icon: Monitor, on: settings.desktopSite, run: () => set('desktopSite', !settings.desktopSite) },
     { label: 'Private mode', Icon: EyeOff, on: settings.privateMode, run: () => set('privateMode', !settings.privateMode) },
-    { label: 'Clear cache', Icon: Eraser, needsPage: true, run: () => web.current?.clearCache?.(true) },
+    { label: 'Clear cache', Icon: Eraser, needsPage: true },
     { label: 'Browser settings', Icon: Settings, run: () => router.push('/browser-settings') },
   ]
 
@@ -201,11 +221,17 @@ export default function BrowserScreen() {
           ) : (
             <LockOpen size={16} color={palette.danger} />
           )}
-          <TextInput
-            style={[styles.input, { color: palette.color }]}
+          <Input
+            flex={1}
+            minHeight={0}
+            height={44}
+            padding={0}
+            paddingHorizontal={0}
+            borderWidth={0}
+            fontSize={15}
+            backgroundColor="transparent"
             value={typing ?? (onStart ? '' : hostOf(nav.url))}
             placeholder="Search or type an address"
-            placeholderTextColor={palette.muted}
             onFocus={() => setTyping(onStart ? '' : nav.url)}
             onBlur={() => setTyping(null)}
             onChangeText={setTyping}
@@ -218,7 +244,7 @@ export default function BrowserScreen() {
             keyboardType="web-search"
             returnKeyType="go"
             selectTextOnFocus
-            accessibilityLabel="Address bar"
+            aria-label="Address bar"
           />
           {settings.privateMode && <EyeOff size={16} color={palette.muted} />}
         </Row>
@@ -232,13 +258,12 @@ export default function BrowserScreen() {
         )}
       </Row>
 
-      <Box height={3}>
-        {nav.loading && <Box height={3} borderRadius={3} backgroundColor="accent" width={`${Math.max(progress, 0.06) * 100}%`} />}
-      </Box>
+      <Box height={3}>{nav.loading && <ProgressBar progress={progress} />}</Box>
 
       <Box flex={1}>
         {target.url ? (
-          <WebView
+          // The type argument is needed: without one the library's props resolve to never.
+          <WebView<object>
             key={`${target.load}-${settings.javaScript}-${settings.desktopSite}-${settings.privateMode}`}
             ref={web}
             source={{ uri: target.url }}
@@ -285,31 +310,31 @@ export default function BrowserScreen() {
         borderColor="line"
       >
         <ToolButton Icon={ChevronLeft} label="Back" disabled={onStart || !nav.back} onPress={() => web.current?.goBack()} />
-        <ToolButton Icon={ChevronRight} label="Forward" disabled={onStart || !nav.forward} onPress={() => web.current?.goForward()} />
-        <ToolButton Icon={House} label="Start page" disabled={onStart} onPress={home} />
         <ToolButton
-          Icon={Star}
-          label={bookmarked ? 'Remove bookmark' : 'Add bookmark'}
-          color={bookmarked ? '#FFB65C' : undefined}
-          disabled={onStart}
-          onPress={() => {
-            Haptics.selectionAsync()
-            toggleBookmark({ url: nav.url, title: nav.title })
-          }}
+          Icon={ChevronRight}
+          label="Forward"
+          disabled={onStart || !nav.forward}
+          onPress={() => web.current?.goForward()}
         />
+        <ToolButton Icon={House} label="Start page" disabled={onStart} onPress={home} />
+        <Pop on={bookmarked}>
+          <ToolButton
+            Icon={Star}
+            label={bookmarked ? 'Remove bookmark' : 'Add bookmark'}
+            color={bookmarked ? '#FFB65C' : undefined}
+            disabled={onStart}
+            onPress={() => {
+              Haptics.selectionAsync()
+              toggleBookmark({ url: nav.url, title: nav.title })
+            }}
+          />
+        </Pop>
         <ToolButton Icon={EllipsisVertical} label="More" onPress={() => setMenu(true)} />
       </Row>
 
-      <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)} statusBarTranslucent>
-        <Pressable style={styles.scrim} onPress={() => setMenu(false)} accessibilityLabel="Close menu" />
-        <Animated.View entering={FadeInDown.duration(220)}>
-          <Box
-            backgroundColor="surface"
-            borderTopLeftRadius={28}
-            borderTopRightRadius={28}
-            padding={12}
-            paddingBottom={insets.bottom + 12}
-          >
+      {menu && (
+        <Sheet color={palette.surface} bottom={insets.bottom} onClose={() => setMenu(false)}>
+          <Box>
             {actions
               .filter((a) => !(a.needsPage && onStart))
               .map((a) => (
@@ -323,7 +348,9 @@ export default function BrowserScreen() {
                   role="button"
                   onPress={() => {
                     setMenu(false)
-                    a.run()
+                    // Clear cache has no `run`: it needs the web view, which must not be read while rendering.
+                    if (a.run) a.run()
+                    else web.current?.clearCache?.(true)
                   }}
                 >
                   <a.Icon size={20} color={palette.color} />
@@ -338,13 +365,12 @@ export default function BrowserScreen() {
                 </Tappable>
               ))}
           </Box>
-        </Animated.View>
-      </Modal>
+        </Sheet>
+      )}
     </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  input: { flex: 1, fontSize: 15, paddingVertical: 0 },
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' },
+  progress: { height: 3, borderRadius: 3, transformOrigin: 'left center' },
 })

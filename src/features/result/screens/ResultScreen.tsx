@@ -1,16 +1,36 @@
 import * as Linking from 'expo-linking'
 import { router as navigation, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { CalendarPlus, Copy, Eye, EyeOff, ExternalLink, Globe, Mail, MapPin, MessageSquare, Phone, ScanLine, Search, Share2, UserPlus, Wifi } from 'lucide-react-native'
+import {
+  CalendarPlus,
+  Copy,
+  Eye,
+  EyeOff,
+  ExternalLink,
+  Globe,
+  Mail,
+  MapPin,
+  MessageSquare,
+  Phone,
+  Pin,
+  ScanLine,
+  Search,
+  Share2,
+  UserPlus,
+  Wifi,
+} from 'lucide-react-native'
 import { useState } from 'react'
-import { Alert, Share } from 'react-native'
-import Animated, { FadeInDown } from 'react-native-reanimated'
+import { Platform, Share } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { device } from '../../../../modules/device'
+import { resultUrl } from '../../shortcuts/useShortcutSync'
 import { SEARCH_ENGINES, useBrowserStore } from '../../../store/useBrowserStore'
 import { usePrefsStore } from '../../../store/usePrefsStore'
 import { useScanStore } from '../../../store/useScanStore'
 import { Header, useCollapsingHeader, useHeaderHeight } from '../../../ui/Header'
+import { rise, sharedMove } from '../../../ui/motion'
+import { TiltCard } from '../../../ui/TiltCard'
 import { usePalette } from '../../../ui/palette'
 import { Body, Box, Button, Card, IconButton, Muted, Row, Screen, Tappable, Title, TypeTile } from '../../../ui/primitives'
 import { headline, QR_TYPES } from '../../../ui/qrTypes'
@@ -20,6 +40,7 @@ import { assess, checkLink } from '../../../utils/safety'
 import { formatAmount } from '../../../utils/upi'
 import PaymentCheck from '../components/PaymentCheck'
 import VerdictCard from '../components/VerdictCard'
+import { showDialog } from '../../../ui/dialog'
 
 type Field = { label: string; value?: string; secret?: boolean }
 
@@ -69,9 +90,9 @@ function fields({ type, data, raw }: ParsedQRData): Field[] {
 }
 
 const open = (url: string) =>
-  Linking.openURL(url).catch(() => Alert.alert('Cannot open this', 'No app on this device can handle it.'))
+  Linking.openURL(url).catch(() => showDialog('Cannot open this', 'No app on this device can handle it.'))
 
-const unavailable = () => Alert.alert('Cannot do that here', 'No app on this device can handle it.')
+const unavailable = () => showDialog('Cannot do that here', 'No app on this device can handle it.')
 
 const browse = (url: string) => navigation.push({ pathname: '/browser', params: { url } })
 
@@ -81,7 +102,7 @@ async function joinWifi(data: Record<string, any>) {
     if (added) return
   } catch {}
   if (data.password) await copy(data.password, 'Password copied')
-  Alert.alert('Join from Wi-Fi settings', `Choose "${data.ssid}" in your Wi-Fi settings.`)
+  showDialog('Join from Wi-Fi settings', `Choose "${data.ssid}" in your Wi-Fi settings.`)
 }
 
 function actions({ type, data, raw }: ParsedQRData) {
@@ -99,9 +120,7 @@ function actions({ type, data, raw }: ParsedQRData) {
     case 'WIFI':
       return [
         ...(native && data.ssid ? [{ label: 'Join network', Icon: Wifi, run: () => joinWifi(data) }] : []),
-        ...(data.password
-          ? [{ label: 'Copy password', Icon: Copy, run: () => copy(data.password, 'Password copied') }]
-          : []),
+        ...(data.password ? [{ label: 'Copy password', Icon: Copy, run: () => copy(data.password, 'Password copied') }] : []),
       ]
     case 'VCARD':
       return [
@@ -141,18 +160,14 @@ function actions({ type, data, raw }: ParsedQRData) {
               label: 'Add to calendar',
               Icon: CalendarPlus,
               run: () =>
-                device
-                  ?.addEvent(data.title, data.location, data.start, data.end ?? data.start + 3600000)
-                  .catch(unavailable),
+                device?.addEvent(data.title, data.location, data.start, data.end ?? data.start + 3600000).catch(unavailable),
             },
           ]
         : []
     case 'TEXT': {
       const search = SEARCH_ENGINES[useBrowserStore.getState().settings.searchEngine].url
       return [
-        ...(/^\d{8,14}$/.test(raw)
-          ? [{ label: 'Search product', Icon: Search, run: () => browse(search + raw) }]
-          : []),
+        ...(/^\d{8,14}$/.test(raw) ? [{ label: 'Search product', Icon: Search, run: () => browse(search + raw) }] : []),
         { label: 'Copy text', Icon: Copy, run: () => copy(raw) },
       ]
     }
@@ -191,6 +206,7 @@ export default function ResultScreen() {
   const headerHeight = useHeaderHeight()
   const knownPayees = usePrefsStore((s) => s.knownPayees)
   const payees = usePrefsStore((s) => s.payees)
+  const saved = useScanStore((s) => s.scanHistory.find((item) => item.raw === s.currentScan?.raw)?.id)
 
   if (!scan) {
     return (
@@ -205,6 +221,7 @@ export default function ResultScreen() {
   const rows = fields(scan)
   const [primary, ...others] = actions(scan)
   const verdict = assess(scan, { knownPayees, payees })
+  const id = 'id' in scan ? String(scan.id) : undefined
 
   return (
     <Screen>
@@ -215,43 +232,57 @@ export default function ResultScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: headerHeight, paddingHorizontal: 20, paddingBottom: 24, gap: 16 }}
       >
-        <VerdictCard verdict={verdict} />
-
-        <Animated.View entering={FadeInDown.duration(350)}>
-          <Box borderRadius={28} padding={24} gap={16} backgroundColor={tint as any}>
-            <TypeTile Icon={Icon} tint="#FFFFFF" size={56} />
-            <Title color="#0B0C0F" numberOfLines={3}>
-              {headline(scan.type, scan.data, scan.raw)}
-            </Title>
-            {amount && (
-              <Title color="#0B0C0F" fontSize={44} lineHeight={1.15}>
-                {amount}
-              </Title>
-            )}
-          </Box>
+        <Animated.View entering={rise()}>
+          <VerdictCard verdict={verdict} />
         </Animated.View>
 
-        {scan.type === 'UPI' && <PaymentCheck key={scan.raw} raw={scan.raw} data={scan.data} />}
+        <Animated.View entering={id ? undefined : rise(1)}>
+          <TiltCard flip={!id}>
+            <Animated.View
+              sharedTransitionTag={id && `scan-card-${id}`}
+              sharedTransitionStyle={id ? sharedMove : undefined}
+              style={{ borderRadius: 28, padding: 24, gap: 16, backgroundColor: tint }}
+            >
+              <TypeTile Icon={Icon} tint="#FFFFFF" size={56} tag={id && `scan-tile-${id}`} />
+              <Title color="#0B0C0F" numberOfLines={3}>
+                {headline(scan.type, scan.data, scan.raw)}
+              </Title>
+              {amount && (
+                <Title color="#0B0C0F" fontSize={44} lineHeight={1.15}>
+                  {amount}
+                </Title>
+              )}
+            </Animated.View>
+          </TiltCard>
+        </Animated.View>
+
+        {scan.type === 'UPI' && (
+          <Animated.View entering={rise(2)}>
+            <PaymentCheck key={scan.raw} raw={scan.raw} data={scan.data} />
+          </Animated.View>
+        )}
 
         {primary && (
-          <Box gap={12}>
-            <Button Icon={primary.Icon} onPress={primary.run}>
-              {primary.label}
-            </Button>
-            {others.length > 0 && (
-              <Row gap={12}>
-                {others.map((a) => (
-                  <Button key={a.label} flex={1} kind="secondary" Icon={a.Icon} onPress={a.run}>
-                    {a.label}
-                  </Button>
-                ))}
-              </Row>
-            )}
-          </Box>
+          <Animated.View entering={rise(3)}>
+            <Box gap={12}>
+              <Button Icon={primary.Icon} onPress={primary.run}>
+                {primary.label}
+              </Button>
+              {others.length > 0 && (
+                <Row gap={12}>
+                  {others.map((a) => (
+                    <Button key={a.label} flex={1} kind="secondary" Icon={a.Icon} onPress={a.run}>
+                      {a.label}
+                    </Button>
+                  ))}
+                </Row>
+              )}
+            </Box>
+          </Animated.View>
         )}
 
         {rows.length > 0 && (
-          <Animated.View entering={FadeInDown.delay(80).duration(350)}>
+          <Animated.View entering={rise(4)}>
             <Card paddingVertical={6}>
               {rows.map((f, i) => (
                 <FieldRow key={f.label} {...f} value={f.value!} divider={i > 0} />
@@ -260,10 +291,24 @@ export default function ResultScreen() {
           </Animated.View>
         )}
 
+        {saved && device?.pinShortcut && Platform.OS === 'android' && (
+          <Button
+            kind="secondary"
+
+            Icon={Pin}
+
+            onPress={() => device?.pinShortcut?.(saved, headline(scan.type, scan.data, scan.raw), resultUrl(saved), 'recent')}
+          >
+            Add to home screen
+          </Button>
+        )}
+
         {scan.type !== 'TEXT' && (
-          <Card paddingVertical={6}>
-            <FieldRow label="Raw data" value={scan.raw} divider={false} />
-          </Card>
+          <Animated.View entering={rise(5)}>
+            <Card paddingVertical={6}>
+              <FieldRow label="Raw data" value={scan.raw} divider={false} />
+            </Card>
+          </Animated.View>
         )}
       </Animated.ScrollView>
 

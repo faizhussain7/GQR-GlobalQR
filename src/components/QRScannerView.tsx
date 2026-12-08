@@ -1,27 +1,29 @@
-import * as Haptics from 'expo-haptics'
+import * as Haptics from '../ui/haptics'
 import { useFocusEffect } from 'expo-router'
-import { ScanLine } from 'lucide-react-native'
+import { Check, ScanLine } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, Linking, StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native'
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withRepeat,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated'
 import Svg, { Path } from 'react-native-svg'
-import {
-  Camera,
-  useCameraDevice,
-  useCameraPermission,
-  useFrameProcessor,
-} from 'react-native-vision-camera'
+import { Camera, useCameraDevice, useCameraPermission, useFrameProcessor } from 'react-native-vision-camera'
 import { useRunOnJS } from 'react-native-worklets-core'
 import { scanFrame } from '../../modules/zxing'
+import { BOUNCY, Burst, pop, rise } from '../ui/motion'
+import { Particles } from '../ui/Particles'
 import { palettes } from '../ui/palette'
 import { Body, Box, Button, Label, Title } from '../ui/primitives'
+
+// The frame processor runs on its own JS runtime, whose global object holds its state.
+declare const global: object
 
 const { accent } = palettes.dark
 const RADIUS = 32
@@ -38,7 +40,7 @@ const corners = (x: number, y: number, s: number, r: number) =>
   `M${x + s} ${y + s - r - ARM}V${y + s - r}A${r} ${r} 0 0 1 ${x + s - r} ${y + s}H${x + s - r - ARM}` +
   `M${x + r + ARM} ${y + s}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + s - r}V${y + s - r - ARM}`
 
-function Viewfinder({ color }: { color: string }) {
+function Viewfinder({ color, live, caught }: { color: string; live: boolean; caught: boolean }) {
   const { width, height } = useWindowDimensions()
   const [box, setBox] = useState({ width, height })
   const size = Math.min(box.width * 0.72, box.height * 0.5, 320)
@@ -48,10 +50,23 @@ function Viewfinder({ color }: { color: string }) {
   const reduceMotion = useReducedMotion()
   const sweep = useSharedValue(0)
   useEffect(() => {
-    if (reduceMotion) return
-    sweep.value = withRepeat(withTiming(1, { duration: 2200, easing: Easing.inOut(Easing.quad) }), -1, true)
-  }, [reduceMotion, sweep])
-  const line = useAnimatedStyle(() => ({ transform: [{ translateY: 20 + sweep.value * (size - 40) }] }))
+    if (reduceMotion || !live) return
+    sweep.set(0)
+    sweep.set(withRepeat(withTiming(1, { duration: 2200, easing: Easing.inOut(Easing.quad) }), -1, true))
+    return () => cancelAnimation(sweep)
+  }, [live, reduceMotion, sweep])
+  const line = useAnimatedStyle(() => ({ transform: [{ translateY: 20 + sweep.get() * (size - 40) }] }))
+
+  const lock = useSharedValue(1)
+  useEffect(() => {
+    if (caught) {
+      lock.set(withSpring(0.84, BOUNCY))
+      return
+    }
+    lock.set(1.14)
+    lock.set(withSpring(1, BOUNCY))
+  }, [caught, color, live, lock])
+  const frame = useAnimatedStyle(() => ({ transform: [{ scale: lock.get() }] }))
 
   return (
     <Box
@@ -69,14 +84,48 @@ function Viewfinder({ color }: { color: string }) {
           fill="rgba(4,5,8,0.62)"
           fillRule="evenodd"
         />
-        <Path d={corners(x, y, size, RADIUS)} stroke={color} strokeWidth={5} strokeLinecap="round" fill="none" />
       </Svg>
+      <Animated.View style={[{ position: 'absolute', top: y - 4, left: x - 4 }, frame]}>
+        <Svg width={size + 8} height={size + 8}>
+          <Path d={corners(4, 4, size, RADIUS)} stroke={color} strokeWidth={5} strokeLinecap="round" fill="none" />
+        </Svg>
+      </Animated.View>
       <Animated.View
         style={[
           { position: 'absolute', top: y, left: x + 24, width: size - 48, height: 2, borderRadius: 2, backgroundColor: color },
+          { opacity: live ? 1 : 0 },
           line,
         ]}
       />
+      {caught && (
+        <View
+          style={{
+            position: 'absolute',
+            top: y,
+            left: x,
+            width: size,
+            height: size,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Burst color={accent} size={size * 0.6} delay={0} />
+          <Particles color={accent} radius={size * 0.75} />
+          <Animated.View
+            entering={pop()}
+            style={{
+              width: 88,
+              height: 88,
+              borderRadius: 44,
+              backgroundColor: accent,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Check size={44} color="#0B0C0F" strokeWidth={3} />
+          </Animated.View>
+        </View>
+      )}
       <Box position="absolute" top={y + size + 24} left={0} right={0} alignItems="center">
         <Box backgroundColor="rgba(0,0,0,0.55)" borderRadius={999} paddingHorizontal={16} paddingVertical={8}>
           <Label color="white" fontSize={14}>
@@ -90,18 +139,20 @@ function Viewfinder({ color }: { color: string }) {
 
 function Notice({ title, text, action }: { title: string; text: string; action?: { label: string; run: () => void } }) {
   return (
-    <Box flex={1} alignItems="center" justifyContent="center" padding={32} gap={16} backgroundColor="#07080B">
-      <Box width={88} height={88} borderRadius={28} backgroundColor={accent} alignItems="center" justifyContent="center">
-        <ScanLine size={40} color="#0B0C0F" />
+    <Animated.View entering={rise()} style={{ flex: 1 }}>
+      <Box flex={1} alignItems="center" justifyContent="center" padding={32} gap={16} backgroundColor="#07080B">
+        <Box width={88} height={88} borderRadius={28} backgroundColor={accent} alignItems="center" justifyContent="center">
+          <ScanLine size={40} color="#0B0C0F" />
+        </Box>
+        <Title color="white" textAlign="center">
+          {title}
+        </Title>
+        <Body color="#9BA0AA" textAlign="center">
+          {text}
+        </Body>
+        {action && <Button onPress={action.run}>{action.label}</Button>}
       </Box>
-      <Title color="white" textAlign="center">
-        {title}
-      </Title>
-      <Body color="#9BA0AA" textAlign="center">
-        {text}
-      </Body>
-      {action && <Button onPress={action.run}>{action.label}</Button>}
-    </Box>
+    </Animated.View>
   )
 }
 
@@ -111,12 +162,14 @@ export default function QRScannerView({
   paused,
   tone = accent,
   accept,
+  caught,
 }: {
   onCodesScanned: (codes: string[]) => void
   torch: boolean
   paused: boolean
   tone?: string
   accept: (code: string) => boolean
+  caught: boolean
 }) {
   const { hasPermission, requestPermission } = useCameraPermission()
   const device = useCameraDevice('back')
@@ -167,9 +220,7 @@ export default function QRScannerView({
 
   const touchStart = ({ nativeEvent }: GestureResponderEvent) => {
     touch.current =
-      nativeEvent.touches.length === 1
-        ? { x: nativeEvent.locationX, y: nativeEvent.locationY, at: Date.now() }
-        : null
+      nativeEvent.touches.length === 1 ? { x: nativeEvent.locationX, y: nativeEvent.locationY, at: Date.now() } : null
   }
 
   const touchEnd = ({ nativeEvent }: GestureResponderEvent) => {
@@ -244,7 +295,7 @@ export default function QRScannerView({
           enableZoomGesture
         />
       </View>
-      <Viewfinder color={tone} />
+      <Viewfinder color={tone} live={focused && foreground && !paused} caught={caught} />
     </Box>
   )
 }

@@ -31,13 +31,46 @@ private final class Dismisser: NSObject, CNContactViewControllerDelegate, EKEven
 }
 
 public class DeviceModule: Module {
+  private var shortcutObserver: NSObjectProtocol?
   private let dismisser = Dismisser()
   private var previousBrightness: CGFloat?
 
   public func definition() -> ModuleDefinition {
     Name("Device")
 
-    Events("onSharedImage")
+    Events("onSharedImage", "onShortcut")
+
+    OnCreate {
+      self.shortcutObserver = NotificationCenter.default.addObserver(forName: ShortcutInbox.name, object: nil, queue: .main) { [weak self] _ in
+        self?.sendEvent("onShortcut", [:])
+      }
+    }
+
+    OnDestroy {
+      if let observer = self.shortcutObserver {
+        NotificationCenter.default.removeObserver(observer)
+      }
+    }
+
+    AsyncFunction("takeShortcutUrl") { () -> String? in
+      let url = ShortcutInbox.pending
+      ShortcutInbox.pending = nil
+      return url
+    }
+    .runOnQueue(.main)
+
+    AsyncFunction("setRecentShortcuts") { (items: [[String: String]]) in
+      UIApplication.shared.shortcutItems = items.prefix(3).map { item in
+        UIApplicationShortcutItem(
+          type: "recent_\(item["id"] ?? "")",
+          localizedTitle: item["label"] ?? "Recent scan",
+          localizedSubtitle: nil,
+          icon: UIApplicationShortcutIcon(systemImageName: "clock"),
+          userInfo: ["url": (item["url"] ?? "") as NSString]
+        )
+      }
+    }
+    .runOnQueue(.main)
 
     AsyncFunction("takeSharedImage") { () -> String? in
       return nil

@@ -1,3 +1,4 @@
+import { createAnimations } from '@tamagui/animations-react-native'
 import { createFont, createTamagui, createTokens } from '@tamagui/core'
 import { palettes } from './src/ui/palette'
 
@@ -29,10 +30,13 @@ const config = createTamagui({
   },
   tokens,
   themes: palettes,
+  animations: createAnimations({ quick: { type: 'spring', damping: 20, stiffness: 300, mass: 0.8 } }),
 })
 
 type AppConfig = typeof config
 declare module '@tamagui/core' {
+  // Tamagui's way of typing the config: the interface must be empty.
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   interface TamaguiCustomConfig extends AppConfig {}
 }
 

@@ -1,12 +1,12 @@
 import type { ParsedQRData } from './qrParser'
 
-export type Warning = { message: string; severe?: boolean }
+type Warning = { message: string; severe?: boolean }
 
 export type Level = 'clear' | 'caution' | 'danger'
 
 export type Verdict = { level: Level; summary: string; reasons: string[] }
 
-export type PayeeMemory = { knownPayees: string[]; payees: Record<string, string[]> }
+type PayeeMemory = { knownPayees: string[]; payees: Record<string, string[]> }
 
 const SHORTENERS = ['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'is.gd', 'ow.ly', 'buff.ly', 'rb.gy', 'cutt.ly', 'shorturl.at', 'tiny.cc']
 

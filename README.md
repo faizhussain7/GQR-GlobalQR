@@ -45,6 +45,11 @@ Every scan gets a plain verdict, with the reason, and it can be read aloud.
 <tr>
 <td width="50%" valign="top">
 
+### Shortcuts
+- App icon shortcuts on Android and iOS, with optional recent scans
+- Android: pinned shortcuts, a home screen widget and four quick settings tiles
+- iOS: Siri, Spotlight and the Shortcuts app
+
 ### Scan
 - Live camera scanning with torch and haptic feedback
 - Read a code from a photo, or share an image to GlobalQR
@@ -60,7 +65,9 @@ Every scan gets a plain verdict, with the reason, and it can be read aloud.
 
 ### Share
 - Create UPI, Wi-Fi, contact and link codes
-- **My code**: show yours full screen at full brightness
+- **My codes**: keep up to eight and show them full screen at full brightness
+- Tip the card in 3D, double tap to flip it for details, hold to copy, flick for the next one
+- Share a code as an image, or ask for a set amount with a UPI code
 
 </td>
 </tr>
@@ -78,7 +85,7 @@ Every scan gets a plain verdict, with the reason, and it can be read aloud.
 ### Keep
 - The last 100 scans, saved on your device
 - Search, star, add notes and export to CSV
-- Light and dark themes, four app icons, a short welcome screen
+- System, light and dark themes, four app icons, optional haptics and scan history, a short welcome screen
 
 </td>
 </tr>
@@ -172,7 +179,8 @@ Both return a list of `{ text, format }`.
 |---|---|
 | App | Expo SDK 58, React Native 0.88, React 19, TypeScript |
 | Navigation | Expo Router with typed routes |
-| Interface | Tamagui 3, Space Grotesk, Lucide icons |
+| Interface | Tamagui 3 (including dialogs, inputs and switches), Space Grotesk, Lucide icons |
+| Lists | FlashList 2 |
 | Motion | Reanimated 4 |
 | Camera | react-native-vision-camera 4 |
 | Browser | react-native-webview |
@@ -185,12 +193,12 @@ Both return a list of `{ text, format }`.
 app/                  Screens and routes
 src/
   components/         Camera scanner
-  features/           Scanner, result, history, create, my code, browser, icons, intro
+  features/           Scanner, result, history, create, my code, browser, shortcuts, settings, intro
   store/              Scan, browser and preference state
   ui/                 Design system
   utils/              Parsing, safety checks and payment links
 modules/zxing/        Native scanner module
-modules/device/       Native actions: payment apps, Wi-Fi, contacts, calendar, brightness, tiles
+modules/device/       Native actions: payment apps, Wi-Fi, contacts, calendar, brightness, tiles, shortcuts, widget
 assets/logos/         Four logo variants
 ```
 
@@ -202,7 +210,7 @@ assets/logos/         Four logo variants
 
 ## Icons
 
-Pick the one you like from the shapes button on the scanner screen.
+Pick the one you like on the **Icons & shortcuts** screen, from the grid button on the scanner screen.
 
 <div align="center">
 
@@ -218,7 +226,8 @@ GlobalQR is in active development.
 
 - The iOS build has not been verified yet.
 - The browser has a single tab.
-- Sharing an image to GlobalQR and the **Scan code** and **My code** quick settings tiles are Android only.
+- Sharing an image to GlobalQR, pinned shortcuts, the home screen widget and quick settings tiles are Android only.
+- iOS has no widgets or Control Center controls yet.
 - On iOS, only BHIM, CRED, Google Pay, Paytm and PhonePe are detected, and joining Wi-Fi needs the Hotspot Configuration capability.
 
 ## Contributing

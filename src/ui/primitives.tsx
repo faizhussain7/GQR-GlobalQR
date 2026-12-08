@@ -1,7 +1,10 @@
-import { styled, Text, View } from '@tamagui/core'
-import * as Haptics from 'expo-haptics'
+import { styled, Text, View, type GetProps } from '@tamagui/core'
+import * as Haptics from './haptics'
 import type { LucideIcon } from 'lucide-react-native'
 import type { ReactNode } from 'react'
+import type { DimensionValue } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+import { EASE_OUT, SPRING, sharedMove } from './motion'
 import { usePalette } from './palette'
 
 export const Box = styled(View, {})
@@ -18,11 +21,39 @@ export const Card = styled(View, {
   padding: 20,
 })
 
-export const Tappable = styled(View, {
-  cursor: 'pointer',
-  opacity: 'press:0.75',
-  scale: 'press:0.97',
-})
+const PressView = styled(View, { cursor: 'pointer' })
+
+export function Tappable({
+  flex,
+  width,
+  onPressIn,
+  onPressOut,
+  ...props
+}: Omit<GetProps<typeof PressView>, 'flex' | 'width'> & { flex?: number; width?: DimensionValue }) {
+  const pressed = useSharedValue(0)
+  const style = useAnimatedStyle(() => ({
+    opacity: 1 - pressed.get() * 0.18,
+    transform: [{ scale: 1 - pressed.get() * 0.04 }],
+  }))
+
+  return (
+    <Animated.View style={[{ flex, width }, style]}>
+      <PressView
+        {...props}
+        width={width === undefined ? undefined : '100%'}
+        flexGrow={flex ? 1 : undefined}
+        onPressIn={(event) => {
+          pressed.set(withTiming(1, { duration: 80, easing: EASE_OUT }))
+          onPressIn?.(event)
+        }}
+        onPressOut={(event) => {
+          pressed.set(withSpring(0, SPRING))
+          onPressOut?.(event)
+        }}
+      />
+    </Animated.View>
+  )
+}
 
 export const Title = styled(Text, {
   fontFamily: 'heading',
@@ -120,17 +151,67 @@ export function IconButton({
   )
 }
 
-export function TypeTile({ Icon, tint, size = 48 }: { Icon: LucideIcon; tint: string; size?: number }) {
+export function TypeTile({ Icon, tint, size = 48, tag }: { Icon: LucideIcon; tint: string; size?: number; tag?: string }) {
   return (
-    <Box
-      width={size}
-      height={size}
-      borderRadius={size * 0.32}
-      alignItems="center"
-      justifyContent="center"
-      backgroundColor={tint as any}
+    <Animated.View
+      sharedTransitionTag={tag}
+      sharedTransitionStyle={tag ? sharedMove : undefined}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size * 0.32,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: tint,
+      }}
     >
       <Icon size={size * 0.46} color="#0B0C0F" />
-    </Box>
+    </Animated.View>
+  )
+}
+
+export function Chip({
+  label,
+  active,
+  onPress,
+  role = 'button',
+}: {
+  label: string
+  active: boolean
+  onPress: () => void
+  role?: 'button' | 'radio'
+}) {
+  const palette = usePalette()
+  const fill = useAnimatedStyle(() => {
+    const on = withTiming(active ? 1 : 0, { duration: 180, easing: EASE_OUT })
+    return { opacity: on, transform: [{ scale: withTiming(active ? 1 : 0.8, { duration: 180, easing: EASE_OUT }) }] }
+  })
+
+  return (
+    <Tappable
+      height={40}
+      paddingHorizontal={16}
+      borderRadius={999}
+      justifyContent="center"
+      backgroundColor="raised"
+      role={role}
+      aria-selected={role === 'button' ? active : undefined}
+      aria-checked={role === 'radio' ? active : undefined}
+      onPress={() => {
+        Haptics.selectionAsync()
+        onPress()
+      }}
+    >
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 999, backgroundColor: palette.ink },
+          fill,
+        ]}
+      />
+      <Label fontSize={14} color={active ? 'onInk' : 'color'}>
+        {label}
+      </Label>
+    </Tappable>
   )
 }

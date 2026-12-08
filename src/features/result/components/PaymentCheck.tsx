@@ -21,7 +21,7 @@ export default function PaymentCheck({ raw, data }: { raw: string; data: Record<
         <Row gap={12}>
           <Label fontSize={24}>₹</Label>
           <Input
-            style={{ flex: 1 }}
+            flex={1}
             value={amount}
             onChangeText={setAmount}
             keyboardType="decimal-pad"

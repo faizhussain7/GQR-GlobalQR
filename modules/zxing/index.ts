@@ -1,7 +1,7 @@
 import { requireNativeModule } from 'expo'
 import { VisionCameraProxy, type Frame } from 'react-native-vision-camera'
 
-export type Barcode = { text: string; format: string }
+type Barcode = { text: string; format: string }
 
 const native = requireNativeModule<{ decodeImage(uri: string): Promise<Barcode[]> }>('Zxing')
 const plugin = VisionCameraProxy.initFrameProcessorPlugin('scanZxing', {})

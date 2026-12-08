@@ -1,0 +1,12 @@
+<resources>
+  <string name="globalqr_torch">Torch scan</string>
+  <string name="globalqr_torch_long">Scan with the torch on</string>
+  <string name="globalqr_photo">Scan photo</string>
+  <string name="globalqr_photo_long">Scan from a photo</string>
+  <string name="globalqr_code">My code</string>
+  <string name="globalqr_code_long">Show my code</string>
+  <string name="globalqr_create">Create code</string>
+  <string name="globalqr_create_long">Create a code</string>
+  <string name="globalqr_history">History</string>
+  <string name="globalqr_history_long">Open scan history</string>
+</resources>

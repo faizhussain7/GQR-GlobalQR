@@ -1,47 +1,63 @@
-import { useFocusEffect, useRouter } from 'expo-router'
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { StatusBar } from 'expo-status-bar'
-import { Flashlight, FlashlightOff, Globe, History, ImageUp, QrCode, ScanQrCode, Shapes } from 'lucide-react-native'
+import { Flashlight, FlashlightOff, Globe, Grid2x2Plus, History, ImageUp, QrCode, ScanQrCode } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Alert, Image } from 'react-native'
+import { Image } from 'react-native'
+import Animated, { FadeInUp } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { device } from '../../../../modules/device'
 import { decodeImage } from '../../../../modules/zxing'
 import QRScannerView from '../../../components/QRScannerView'
 import { usePrefsStore } from '../../../store/usePrefsStore'
 import { useScanStore } from '../../../store/useScanStore'
+import { Pop, rise } from '../../../ui/motion'
 import { palettes } from '../../../ui/palette'
-import { Box, Button, IconButton, Label, Row, Tappable } from '../../../ui/primitives'
+import { Dock, GLASS } from '../../../ui/Dock'
+import { Sheet } from '../../../ui/Sheet'
+import { Ticker } from '../../../ui/Ticker'
+import { Box, Button, Label, Row, Tappable } from '../../../ui/primitives'
 import { parseQRCodeContent, type ParsedQRData } from '../../../utils/qrParser'
 import { assess, type Verdict } from '../../../utils/safety'
 import VerdictCard, { LEVELS } from '../../result/components/VerdictCard'
-
-const GLASS = 'rgba(20,22,28,0.82)'
+import { showDialog } from '../../../ui/dialog'
 
 export default function ScannerScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const { setCurrentScan, addToHistory } = useScanStore()
+  const setCurrentScan = useScanStore((s) => s.setCurrentScan)
+  const addToHistory = useScanStore((s) => s.addToHistory)
   const count = useScanStore((s) => s.scanHistory.length)
   const [torch, setTorch] = useState(false)
   const [choices, setChoices] = useState<string[]>([])
   const [preview, setPreview] = useState<{ scan: ParsedQRData; verdict: Verdict } | null>(null)
+  const [caught, setCaught] = useState(false)
+  const opening = useRef<ReturnType<typeof setTimeout>>(undefined)
   const ignored = useRef(new Set<string>())
+
+  useEffect(() => () => clearTimeout(opening.current), [])
 
   useFocusEffect(useCallback(() => () => setTorch(false), []))
 
   const show = (scan: ParsedQRData) => {
     setPreview(null)
     setCurrentScan(scan)
-    addToHistory(scan)
+    if (usePrefsStore.getState().saveScans) addToHistory(scan)
     router.push('/result')
   }
 
   const handleCode = (code: string) => {
     const scan = parseQRCodeContent(code)
     const verdict = assess(scan, usePrefsStore.getState())
-    if (verdict.level === 'clear') show(scan)
-    else setPreview({ scan, verdict })
+    if (verdict.level !== 'clear') {
+      setPreview({ scan, verdict })
+      return
+    }
+    setCaught(true)
+    opening.current = setTimeout(() => {
+      setCaught(false)
+      show(scan)
+    }, 240)
   }
 
   const dismiss = () => {
@@ -60,9 +76,9 @@ export default function ScannerScreen() {
     try {
       const found = await decodeImage(uri)
       if (found.length) handleCodes([...new Set(found.map((code) => code.text))])
-      else Alert.alert('No code found', 'Try a sharper photo with the whole code visible.')
+      else showDialog('No code found', 'Try a sharper photo with the whole code visible.')
     } catch {
-      Alert.alert('Could not read that photo', 'Please choose another image.')
+      showDialog('Could not read that photo', 'Please choose another image.')
     }
   }
 
@@ -71,7 +87,7 @@ export default function ScannerScreen() {
       const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] })
       if (!picked.canceled) await readImage(picked.assets[0].uri)
     } catch {
-      Alert.alert('Could not open your photos', 'Please try again.')
+      showDialog('Could not open your photos', 'Please try again.')
     }
   }
 
@@ -80,10 +96,31 @@ export default function ScannerScreen() {
     shared.current = readImage
   })
   useEffect(() => {
-    device?.takeSharedImage().then((uri) => uri && shared.current(uri), () => {})
+    device?.takeSharedImage().then(
+      (uri) => {
+        if (uri) shared.current(uri)
+      },
+      () => {}
+    )
     const subscription = device?.addListener('onSharedImage', ({ uri }) => shared.current(uri))
     return () => subscription?.remove()
   }, [])
+
+  const { action } = useLocalSearchParams<{ action?: string }>()
+  const fromShortcut = useRef(scanPhoto)
+  useEffect(() => {
+    fromShortcut.current = scanPhoto
+  })
+  useEffect(() => {
+    if (!action) return
+    // Wait for the screen to be focused, otherwise leaving it switches the torch off again.
+    const timer = setTimeout(() => {
+      router.setParams({ action: undefined })
+      if (action === 'torch') setTorch(true)
+      if (action === 'photo') fromShortcut.current()
+    }, 450)
+    return () => clearTimeout(timer)
+  }, [action, router])
 
   const TorchIcon = torch ? FlashlightOff : Flashlight
 
@@ -94,91 +131,104 @@ export default function ScannerScreen() {
         onCodesScanned={handleCodes}
         accept={accept}
         torch={torch}
-        paused={choices.length > 0 || preview != null}
+        paused={caught || choices.length > 0 || preview != null}
+        caught={caught}
         tone={preview ? LEVELS[preview.verdict.level].color : undefined}
       />
 
-      <Row position="absolute" top={insets.top + 12} left={20} right={20} justifyContent="space-between">
-        <Row gap={4} backgroundColor={GLASS} borderRadius={999} paddingLeft={4} paddingRight={16} height={48}>
-          <Image
-            source={require('../../../../assets/logos/1-code-q/splash-dark.png')}
-            style={{ width: 44, height: 44 }}
-          />
-          <Label color="white">GlobalQR</Label>
-        </Row>
-        <Row gap={8}>
-          <IconButton Icon={ScanQrCode} label="Show my code" color="white" background={GLASS} onPress={() => router.push('/my-code')} />
-          <IconButton Icon={Globe} label="Open browser" color="white" background={GLASS} onPress={() => router.push('/browser')} />
-          <IconButton Icon={Shapes} label="Choose app icon" color="white" background={GLASS} onPress={() => router.push('/icons')} />
-        </Row>
-      </Row>
-
-      <Row
-        position="absolute"
-        bottom={insets.bottom + 20}
-        alignSelf="center"
-        gap={8}
-        padding={8}
-        borderRadius={999}
-        backgroundColor={GLASS}
+      <Animated.View
+        entering={FadeInUp.duration(260)}
+        style={{ position: 'absolute', top: insets.top + 12, left: 20, right: 20 }}
       >
-        <IconButton
-          Icon={TorchIcon}
-          label={torch ? 'Turn torch off' : 'Turn torch on'}
-          size={56}
-          color={torch ? palettes.dark.onAccent : 'white'}
-          background={torch ? palettes.dark.accent : 'rgba(255,255,255,0.1)'}
-          onPress={() => setTorch((on) => !on)}
+        <Row justifyContent="space-between">
+          <Row gap={4} backgroundColor={GLASS} borderRadius={999} paddingLeft={4} paddingRight={16} height={48}>
+            <Image source={require('../../../../assets/logos/1-code-q/splash-dark.png')} style={{ width: 44, height: 44 }} />
+            <Label color="white">GlobalQR</Label>
+          </Row>
+          <Dock
+            height={48}
+            color={GLASS}
+            items={(
+              [
+                [ScanQrCode, 'Show my code', '/my-code'],
+                [Globe, 'Open browser', '/browser'],
+                [Grid2x2Plus, 'Icons and shortcuts', '/shortcuts'],
+              ] as const
+            ).map(([Icon, label, route]) => ({
+              label,
+              pad: 16,
+              onPress: () => router.push(route),
+              children: <Icon size={19} color="white" />,
+            }))}
+          />
+        </Row>
+      </Animated.View>
+
+      <Animated.View
+        entering={rise(2)}
+        pointerEvents="box-none"
+        style={{ position: 'absolute', bottom: insets.bottom + 20, left: 0, right: 0, alignItems: 'center' }}
+      >
+        <Dock
+          height={64}
+          color={GLASS}
+          items={[
+            {
+              label: torch ? 'Turn torch off' : 'Turn torch on',
+              pad: 21,
+              active: torch,
+              activeColor: palettes.dark.accent,
+              onPress: () => setTorch((on) => !on),
+              children: (
+                <Pop on={torch}>
+                  <TorchIcon size={23} color={torch ? palettes.dark.onAccent : 'white'} />
+                </Pop>
+              ),
+            },
+            { label: 'Scan from a photo', pad: 21, onPress: scanPhoto, children: <ImageUp size={23} color="white" /> },
+            {
+              label: 'Create a code',
+              pad: 21,
+              onPress: () => router.push('/create'),
+              children: <QrCode size={23} color="white" />,
+            },
+            {
+              label: 'History',
+              pad: 22,
+              background: 'white',
+              onPress: () => router.push('/history'),
+              children: (
+                <Pop on={count}>
+                  <Row gap={8}>
+                    <History size={22} color="#0B0C0F" />
+                    <Label color="#0B0C0F">History{count ? ' ·' : ''}</Label>
+                    {count ? (
+                      <Ticker value={count} style={{ color: '#0B0C0F', fontFamily: 'SpaceGrotesk_500Medium', fontSize: 16 }} />
+                    ) : null}
+                  </Row>
+                </Pop>
+              ),
+            },
+          ]}
         />
-        <IconButton
-          Icon={ImageUp}
-          label="Scan from a photo"
-          size={56}
-          color="white"
-          background="rgba(255,255,255,0.1)"
-          onPress={scanPhoto}
-        />
-        <IconButton
-          Icon={QrCode}
-          label="Create a code"
-          size={56}
-          color="white"
-          background="rgba(255,255,255,0.1)"
-          onPress={() => router.push('/create')}
-        />
-        <Tappable
-          flexDirection="row"
-          alignItems="center"
-          gap={8}
-          height={56}
-          paddingHorizontal={20}
-          borderRadius={999}
-          backgroundColor="white"
-          role="button"
-          onPress={() => router.push('/history')}
-        >
-          <History size={22} color="#0B0C0F" />
-          <Label color="#0B0C0F">History{count ? ` · ${count}` : ''}</Label>
-        </Tappable>
-      </Row>
+      </Animated.View>
 
       {preview && (
-        <Box position="absolute" left={16} right={16} bottom={insets.bottom + 16} gap={12} padding={12} borderRadius={32} backgroundColor="#121419">
+        <Sheet floating color="#121419" bottom={insets.bottom} onClose={dismiss}>
           <VerdictCard verdict={preview.verdict} />
           <Button onPress={() => show(preview.scan)}>See details</Button>
           <Button kind="secondary" onPress={dismiss}>
             Keep scanning
           </Button>
-        </Box>
+        </Sheet>
       )}
 
       {choices.length > 0 && (
-        <Box position="absolute" top={0} right={0} bottom={0} left={0} justifyContent="flex-end" backgroundColor="rgba(0,0,0,0.6)">
-          <Box gap={12} padding={20} paddingBottom={insets.bottom + 20} borderTopLeftRadius={28} borderTopRightRadius={28} backgroundColor="#121419">
-            <Label color="white">{choices.length} codes found. Which one?</Label>
-            {choices.slice(0, 5).map((code) => (
+        <Sheet color="#121419" bottom={insets.bottom} onClose={() => setChoices([])}>
+          <Label color="white">{choices.length} codes found. Which one?</Label>
+          {choices.slice(0, 5).map((code, index) => (
+            <Animated.View key={code} entering={rise(index + 1)}>
               <Tappable
-                key={code}
                 padding={16}
                 borderRadius={16}
                 backgroundColor="#1C1F26"
@@ -192,12 +242,12 @@ export default function ScannerScreen() {
                   {code}
                 </Label>
               </Tappable>
-            ))}
-            <Button kind="secondary" onPress={() => setChoices([])}>
-              Cancel
-            </Button>
-          </Box>
-        </Box>
+            </Animated.View>
+          ))}
+          <Button kind="secondary" onPress={() => setChoices([])}>
+            Cancel
+          </Button>
+        </Sheet>
       )}
     </Box>
   )

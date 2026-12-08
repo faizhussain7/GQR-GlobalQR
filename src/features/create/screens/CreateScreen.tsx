@@ -1,22 +1,32 @@
 import { StatusBar } from 'expo-status-bar'
 import { useRouter } from 'expo-router'
 import { Share2, Star } from 'lucide-react-native'
-import { useRef, useState } from 'react'
-import { Alert } from 'react-native'
+import { useDeferredValue, useRef, useState } from 'react'
 import QRCode from 'react-native-qrcode-svg'
-import Animated from 'react-native-reanimated'
+import Animated, { FadeIn } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { usePrefsStore } from '../../../store/usePrefsStore'
 import { Header, useCollapsingHeader, useHeaderHeight } from '../../../ui/Header'
 import { Input } from '../../../ui/Input'
-import { Box, Button, Label, Muted, Row, Screen, Tappable } from '../../../ui/primitives'
+import { leave, reflow, rise, sharedMove } from '../../../ui/motion'
+import { Segmented } from '../../../ui/Segmented'
+import { Box, Button, Muted, Screen } from '../../../ui/primitives'
 import { contactPayload, upiPayload, wifiPayload } from '../../../utils/payloads'
 import { shareFile } from '../../../utils/shareFile'
+import { showDialog } from '../../../ui/dialog'
 
 const KINDS = {
   text: { label: 'Link or text', fields: ['Link or text'], build: ([text]: string[]) => text },
-  upi: { label: 'UPI', fields: ['UPI ID', 'Name'], build: ([id, name]: string[]) => (id.includes('@') ? upiPayload(id, name) : '') },
-  wifi: { label: 'Wi-Fi', fields: ['Network name', 'Password'], build: ([ssid, pass]: string[]) => (ssid ? wifiPayload(ssid, pass) : '') },
+  upi: {
+    label: 'UPI',
+    fields: ['UPI ID', 'Name'],
+    build: ([id, name]: string[]) => (id.includes('@') ? upiPayload(id, name) : ''),
+  },
+  wifi: {
+    label: 'Wi-Fi',
+    fields: ['Network name', 'Password'],
+    build: ([ssid, pass]: string[]) => (ssid ? wifiPayload(ssid, pass) : ''),
+  },
   contact: {
     label: 'Contact',
     fields: ['Name', 'Phone', 'Email'],
@@ -34,16 +44,18 @@ export default function CreateScreen() {
   const [values, setValues] = useState<string[]>(['', '', ''])
   const svg = useRef<any>(null)
   const router = useRouter()
-  const setMyCode = usePrefsStore((s) => s.setMyCode)
+  const addCode = usePrefsStore((s) => s.addCode)
 
   const { fields, build } = KINDS[kind]
   const payload = build(values.map((v) => v.trim()))
   const tooLong = payload.length > 1200
+  const ready = payload !== '' && !tooLong
+  const drawn = useDeferredValue(payload)
 
   const share = () =>
     svg.current?.toDataURL((base64: string) => {
       shareFile('globalqr-code.png', base64.replace(/\s/g, ''), 'image/png', 'base64').catch(() =>
-        Alert.alert('Could not share', 'Please try again.')
+        showDialog('Could not share', 'Please try again.')
       )
     })
 
@@ -57,64 +69,69 @@ export default function CreateScreen() {
         automaticallyAdjustKeyboardInsets
         contentContainerStyle={{ paddingTop: headerHeight, paddingHorizontal: 20, paddingBottom: insets.bottom + 24, gap: 16 }}
       >
-        <Row flexWrap="wrap" gap={8}>
-          {(Object.keys(KINDS) as Kind[]).map((key) => (
-            <Tappable
-              key={key}
-              height={40}
-              paddingHorizontal={16}
-              borderRadius={999}
-              justifyContent="center"
-              backgroundColor={key === kind ? 'ink' : 'raised'}
-              role="button"
-              aria-selected={key === kind}
-              onPress={() => {
-                setKind(key)
-                setValues(['', '', ''])
-              }}
-            >
-              <Label fontSize={14} color={key === kind ? 'onInk' : 'color'}>
-                {KINDS[key].label}
-              </Label>
-            </Tappable>
-          ))}
-        </Row>
+        <Segmented
+          wrap
+          options={(Object.keys(KINDS) as Kind[]).map((key) => ({ value: key, label: KINDS[key].label }))}
+          value={kind}
+          onChange={(key) => {
+            setKind(key)
+            setValues(['', '', ''])
+          }}
+        />
 
         {fields.map((field, i) => (
-          <Input
-            key={`${kind}-${field}`}
-            placeholder={field}
-            aria-label={field}
-            autoCapitalize={field === 'Name' ? 'words' : 'none'}
-            value={values[i]}
-            onChangeText={(text) => setValues((all) => all.map((v, j) => (j === i ? text : v)))}
-          />
+          <Animated.View key={`${kind}-${field}`} entering={rise(i)}>
+            <Input
+              placeholder={field}
+              aria-label={field}
+              autoCapitalize={field === 'Name' ? 'words' : 'none'}
+              value={values[i]}
+              onChangeText={(text) => setValues((all) => all.map((v, j) => (j === i ? text : v)))}
+            />
+          </Animated.View>
         ))}
 
-        <Box alignItems="center" padding={24} borderRadius={28} backgroundColor="#FFFFFF" minHeight={288} justifyContent="center">
-          {payload && !tooLong ? (
-            <QRCode value={payload} size={240} quietZone={12} getRef={(ref) => (svg.current = ref)} />
-          ) : (
-            <Muted color="#5C5F66">{tooLong ? 'That is too long for one code.' : 'Fill in the fields to see your code.'}</Muted>
-          )}
-        </Box>
+        <Animated.View layout={reflow}>
+          <Animated.View
+            sharedTransitionTag={ready ? 'my-code' : undefined}
+            sharedTransitionStyle={ready ? sharedMove : undefined}
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 24,
+              borderRadius: 28,
+              minHeight: 288,
+              backgroundColor: '#FFFFFF',
+            }}
+          >
+            {ready && drawn ? (
+              <Animated.View entering={FadeIn.duration(220)}>
+                <QRCode value={drawn} size={240} quietZone={12} getRef={(ref) => (svg.current = ref)} />
+              </Animated.View>
+            ) : (
+              <Muted color="#5C5F66">{tooLong ? 'That is too long for one code.' : 'Fill in the fields to see your code.'}</Muted>
+            )}
+          </Animated.View>
+        </Animated.View>
 
-        {payload && !tooLong ? (
-          <Box gap={12}>
-            <Button Icon={Share2} onPress={share}>
-              Save or share
-            </Button>
-            <Button
-              kind="secondary"
-              Icon={Star}
-              onPress={() => {
-                setMyCode(payload)
-                router.push('/my-code')
-              }}
-            >
-              Use as my code
-            </Button>
-          </Box>
+        {ready ? (
+          <Animated.View entering={rise()} exiting={leave} layout={reflow}>
+            <Box gap={12}>
+              <Button Icon={Share2} onPress={share}>
+                Save or share
+              </Button>
+              <Button
+                kind="secondary"
+                Icon={Star}
+                onPress={() => {
+                  if (addCode(payload)) router.push('/my-code')
+                  else showDialog('No room for another code', 'Remove one from My code first.')
+                }}
+              >
+                Add to my codes
+              </Button>
+            </Box>
+          </Animated.View>
         ) : null}
       </Animated.ScrollView>
 

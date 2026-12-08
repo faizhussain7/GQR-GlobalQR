@@ -12,15 +12,12 @@ export interface ScanHistoryItem extends ParsedQRData {
 interface ScanStore {
   currentScan: ParsedQRData | null;
   scanHistory: ScanHistoryItem[];
-  isScanning: boolean;
 
-  
   setCurrentScan: (scan: ParsedQRData | null) => void;
   addToHistory: (scan: ParsedQRData) => Promise<void>;
   loadHistory: () => Promise<void>;
   clearHistory: () => Promise<void>;
   removeFromHistory: (id: string) => Promise<void>;
-  setIsScanning: (isScanning: boolean) => void;
   updateHistoryItem: (id: string, patch: Pick<ScanHistoryItem, "favourite" | "note">) => Promise<void>;
 }
 
@@ -30,7 +27,6 @@ const MAX_HISTORY_ITEMS = 100;
 export const useScanStore = create<ScanStore>((set, get) => ({
   currentScan: null,
   scanHistory: [],
-  isScanning: true,
 
   setCurrentScan: (scan) => set({ currentScan: scan }),
 
@@ -98,8 +94,6 @@ export const useScanStore = create<ScanStore>((set, get) => ({
       console.error("Error removing from history:", error);
     }
   },
-
-  setIsScanning: (isScanning) => set({ isScanning }),
 
   updateHistoryItem: async (id, patch) => {
     const newHistory = get().scanHistory.map((item) => (item.id === id ? { ...item, ...patch } : item));

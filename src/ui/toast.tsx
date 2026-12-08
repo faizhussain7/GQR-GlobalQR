@@ -1,8 +1,8 @@
 import * as Clipboard from 'expo-clipboard'
-import * as Haptics from 'expo-haptics'
+import * as Haptics from './haptics'
 import { Check } from 'lucide-react-native'
 import { useEffect } from 'react'
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated'
+import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { create } from 'zustand'
 import { usePalette } from './palette'
@@ -30,11 +30,11 @@ export function Toast() {
   if (!message) return null
   return (
     <Animated.View
-      entering={FadeInDown}
-      exiting={FadeOutDown}
+      entering={FadeInUp.springify().damping(18).stiffness(260)}
+      exiting={FadeOutUp.duration(180)}
       pointerEvents="none"
       accessibilityLiveRegion="polite"
-      style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 96, alignItems: 'center' }}
+      style={{ position: 'absolute', left: 0, right: 0, top: insets.top + 8, alignItems: 'center' }}
     >
       <Row gap={8} backgroundColor="ink" borderRadius={999} paddingHorizontal={20} paddingVertical={12}>
         <Check size={18} color={palette.onInk} />
