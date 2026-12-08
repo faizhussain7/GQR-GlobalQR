@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
 import * as Haptics from './haptics'
 import { BOUNCY, EASE_OUT, pop, SPRING } from './motion'
@@ -18,6 +18,9 @@ export type DockItem = {
   children: ReactNode
   /** Space on each side of the content. */
   pad: number
+  /** Small text under the content, on screens wide enough for it. */
+  caption?: string
+  captionColor?: string
   background?: string
   /** For on/off items: the colour that floods the segment while on. */
   activeColor?: string
@@ -29,6 +32,7 @@ function Segment({
   index,
   count,
   height,
+  captioned,
   pressed,
   amount,
 }: {
@@ -36,10 +40,14 @@ function Segment({
   index: number
   count: number
   height: number
+  captioned: boolean
   pressed: SharedValue<number>
   amount: SharedValue<number>
 }) {
-  const { pad, active = false } = item
+  const { active = false } = item
+  const caption = captioned ? item.caption : undefined
+  // A caption is wider than an icon, so it needs less space around it.
+  const pad = caption ? Math.max(6, item.pad - 11) : item.pad
   const touch = useSharedValue(0)
 
   const segment = useAnimatedStyle(() => {
@@ -85,14 +93,38 @@ function Segment({
       )}
       <Animated.View pointerEvents="none" style={[styles.glow, glow]} />
       <Animated.View entering={pop(120 + index * 60)}>
-        <Animated.View style={content}>{item.children}</Animated.View>
+        <Animated.View style={[caption ? styles.stack : null, content]}>
+          {item.children}
+          {caption ? (
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={1.15}
+              style={[styles.caption, { color: item.captionColor ?? 'white' }]}
+            >
+              {caption}
+            </Text>
+          ) : null}
+        </Animated.View>
       </Animated.View>
     </AnimatedPressable>
   )
 }
 
 /** Buttons joined into one glass capsule, split by full-height dividers. */
-export function Dock({ items, height, color }: { items: DockItem[]; height: number; color: string }) {
+export function Dock({
+  items,
+  height,
+  color,
+  captionsFrom,
+}: {
+  items: DockItem[]
+  height: number
+  color: string
+  /** The narrowest screen, in points, that still has room for the captions. */
+  captionsFrom: number
+}) {
+  const captioned = useWindowDimensions().width >= captionsFrom
   const pressed = useSharedValue(-1)
   const amount = useSharedValue(0)
 
@@ -101,7 +133,15 @@ export function Dock({ items, height, color }: { items: DockItem[]; height: numb
       {items.map((item, index) => (
         <View key={index} style={styles.slot}>
           {index > 0 && <View style={styles.divider} />}
-          <Segment item={item} index={index} count={items.length} height={height - 2} pressed={pressed} amount={amount} />
+          <Segment
+            item={item}
+            index={index}
+            count={items.length}
+            height={height - 2}
+            captioned={captioned}
+            pressed={pressed}
+            amount={amount}
+          />
         </View>
       ))}
     </View>
@@ -109,6 +149,8 @@ export function Dock({ items, height, color }: { items: DockItem[]; height: numb
 }
 
 const styles = StyleSheet.create({
+  stack: { alignItems: 'center', gap: 2, width: 44 },
+  caption: { fontFamily: 'SpaceGrotesk_500Medium', fontSize: 10, lineHeight: 13, textAlign: 'center', width: 44 },
   dock: {
     flexDirection: 'row',
     borderRadius: 999,

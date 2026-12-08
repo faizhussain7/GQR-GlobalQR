@@ -217,19 +217,27 @@ export default function MyCodeScreen() {
             <Dock
               height={64}
               color={GLASS}
+              captionsFrom={330}
               items={[
-                { label: 'Flip the card', pad: 21, onPress: flip, children: <RefreshCw size={23} color="white" /> },
+                {
+                  label: 'Flip the card',
+                  caption: 'Flip',
+                  pad: 21,
+                  onPress: flip,
+                  children: <RefreshCw size={23} color="white" />,
+                },
                 ...(canAsk
                   ? [
                       {
                         label: 'Ask for an amount',
+                        caption: 'Amount',
                         pad: 21,
                         onPress: () => setAsking(true),
                         children: <IndianRupee size={23} color="white" />,
                       },
                     ]
                   : []),
-                { label: 'Add a code', pad: 21, onPress: add, children: <Plus size={23} color="white" /> },
+                { label: 'Add a code', caption: 'Add', pad: 21, onPress: add, children: <Plus size={23} color="white" /> },
                 {
                   label: 'Share',
                   pad: 22,

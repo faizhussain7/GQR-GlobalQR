@@ -146,19 +146,21 @@ export default function ScannerScreen() {
             <Label color="white">GlobalQR</Label>
           </Row>
           <Dock
-            height={48}
+            height={50}
             color={GLASS}
+            captionsFrom={370}
             items={(
               [
-                [ScanQrCode, 'Show my code', '/my-code'],
-                [Globe, 'Open browser', '/browser'],
-                [Grid2x2Plus, 'Icons and shortcuts', '/shortcuts'],
+                [ScanQrCode, 'Show my code', '/my-code', 'My code'],
+                [Globe, 'Open browser', '/browser', 'Browser'],
+                [Grid2x2Plus, 'Icons and shortcuts', '/shortcuts', 'Icons'],
               ] as const
-            ).map(([Icon, label, route]) => ({
+            ).map(([Icon, label, route, caption]) => ({
               label,
+              caption,
               pad: 16,
               onPress: () => router.push(route),
-              children: <Icon size={19} color="white" />,
+              children: <Icon size={18} color="white" />,
             }))}
           />
         </Row>
@@ -172,10 +174,13 @@ export default function ScannerScreen() {
         <Dock
           height={64}
           color={GLASS}
+          captionsFrom={350}
           items={[
             {
               label: torch ? 'Turn torch off' : 'Turn torch on',
               pad: 21,
+              caption: 'Torch',
+              captionColor: torch ? palettes.dark.onAccent : 'white',
               active: torch,
               activeColor: palettes.dark.accent,
               onPress: () => setTorch((on) => !on),
@@ -185,9 +190,16 @@ export default function ScannerScreen() {
                 </Pop>
               ),
             },
-            { label: 'Scan from a photo', pad: 21, onPress: scanPhoto, children: <ImageUp size={23} color="white" /> },
+            {
+              label: 'Scan from a photo',
+              caption: 'Photo',
+              pad: 21,
+              onPress: scanPhoto,
+              children: <ImageUp size={23} color="white" />,
+            },
             {
               label: 'Create a code',
+              caption: 'Create',
               pad: 21,
               onPress: () => router.push('/create'),
               children: <QrCode size={23} color="white" />,
