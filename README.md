@@ -87,7 +87,7 @@ Every scan gets a plain verdict, with the reason, and it can be read aloud.
 ### Keep
 - The last 100 scans, saved on your device
 - Search, star, add notes and export to CSV
-- System, light and dark themes, four app icons, optional haptics and scan history, a short welcome screen
+- System, light and dark themes, four app icons, optional haptics and scan history, an animated tour you can replay from Settings
 
 </td>
 </tr>

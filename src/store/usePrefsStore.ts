@@ -16,6 +16,7 @@ type PrefsStore = Settings & {
   myCodes: string[]
   setPref: <K extends keyof Settings>(key: K, value: Settings[K]) => void
   dismissIntro: () => void
+  showIntro: () => void
   rememberPayee: (id: string, name: string) => void
   addCode: (code: string) => boolean
   removeCode: (code: string) => void
@@ -34,6 +35,7 @@ export const usePrefsStore = create<PrefsStore>()(
       recentShortcuts: false,
       setPref: (key, value) => set({ [key]: value }),
       dismissIntro: () => set({ seenIntro: true }),
+      showIntro: () => set({ seenIntro: false }),
       rememberPayee: (rawId, name) =>
         set((s) => {
           const id = rawId.toLowerCase()

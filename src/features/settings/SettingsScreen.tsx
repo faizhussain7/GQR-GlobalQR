@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { Globe, Trash2 } from 'lucide-react-native'
+import { Globe, Sparkles, Trash2 } from 'lucide-react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useBrowserStore } from '../../store/useBrowserStore'
@@ -29,6 +29,7 @@ export default function SettingsScreen() {
   const haptics = usePrefsStore((s) => s.haptics)
   const saveScans = usePrefsStore((s) => s.saveScans)
   const setPref = usePrefsStore((s) => s.setPref)
+  const showIntro = usePrefsStore((s) => s.showIntro)
   const openInApp = useBrowserStore((s) => s.settings.openLinksInApp)
   const setBrowser = useBrowserStore((s) => s.set)
   const count = useScanStore((s) => s.scanHistory.length)
@@ -87,6 +88,7 @@ export default function SettingsScreen() {
             hint="Search, privacy and pages"
             onPress={() => router.push('/browser-settings')}
           />
+          <LinkRow divider Icon={Sparkles} label="How GlobalQR works" hint="Watch the short tour again" onPress={showIntro} />
           {count > 0 && (
             <LinkRow divider Icon={Trash2} label="Clear scan history" hint={`${count} saved`} onPress={confirmClear} />
           )}
