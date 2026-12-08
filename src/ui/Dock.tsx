@@ -6,6 +6,8 @@ import { BOUNCY, EASE_OUT, pop, SPRING } from './motion'
 
 // How much wider the pressed segment gets. Its neighbours give up the same amount, so the bar keeps its width.
 const GROW = 8
+// Extra room on the curved side of an end segment, where the round capsule would cut into a caption.
+const CURVE = 8
 
 /** The dark glass the docks are made of. */
 export const GLASS = 'rgba(20,22,28,0.82)'
@@ -48,11 +50,14 @@ function Segment({
   const caption = captioned ? item.caption : undefined
   // A caption is wider than an icon, so it needs less space around it.
   const pad = caption ? Math.max(6, item.pad - 11) : item.pad
+  const start = caption && index === 0 ? CURVE : 0
+  const end = caption && index === count - 1 ? CURVE : 0
   const touch = useSharedValue(0)
 
   const segment = useAnimatedStyle(() => {
     const shift = pressed.get() === index ? GROW : -GROW / Math.max(1, count - 1)
-    return { paddingHorizontal: pad + amount.get() * shift }
+    const side = pad + amount.get() * shift
+    return { paddingLeft: side + start, paddingRight: side + end }
   })
   const glow = useAnimatedStyle(() => ({ opacity: touch.get() }))
   const content = useAnimatedStyle(() => ({ transform: [{ scale: 1 - touch.get() * 0.14 }] }))
@@ -98,7 +103,6 @@ function Segment({
           {caption ? (
             <Text
               numberOfLines={1}
-              adjustsFontSizeToFit
               maxFontSizeMultiplier={1.15}
               style={[styles.caption, { color: item.captionColor ?? 'white' }]}
             >
@@ -149,8 +153,8 @@ export function Dock({
 }
 
 const styles = StyleSheet.create({
-  stack: { alignItems: 'center', gap: 2, width: 44 },
-  caption: { fontFamily: 'SpaceGrotesk_500Medium', fontSize: 10, lineHeight: 13, textAlign: 'center', width: 44 },
+  stack: { alignItems: 'center', gap: 2, minWidth: 44 },
+  caption: { fontFamily: 'SpaceGrotesk_500Medium', fontSize: 10, lineHeight: 13, textAlign: 'center' },
   dock: {
     flexDirection: 'row',
     borderRadius: 999,

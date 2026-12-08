@@ -148,7 +148,7 @@ export default function ScannerScreen() {
           <Dock
             height={50}
             color={GLASS}
-            captionsFrom={370}
+            captionsFrom={380}
             items={(
               [
                 [ScanQrCode, 'Show my code', '/my-code', 'My code'],
