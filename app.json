@@ -54,7 +54,8 @@
         }
       ],
       "predictiveBackGestureEnabled": false,
-      "package": "com.mfhappstudio.globalqr"
+      "package": "com.mfhappstudio.globalqr",
+      "versionCode": 1
     },
     "web": {
       "output": "static",

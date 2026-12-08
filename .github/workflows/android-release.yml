@@ -1,0 +1,219 @@
+name: Android release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version change
+        type: choice
+        default: current
+        options: [current, patch, minor, major, custom]
+      custom_version:
+        description: Exact version, when "custom" is chosen (for example 2.4.0)
+        type: string
+        required: false
+      publish:
+        description: What to do with the build
+        type: choice
+        default: build-only
+        options: [build-only, draft-release, publish-release]
+      notes:
+        description: Release notes, shown above the generated list of changes
+        type: string
+        required: false
+
+run-name: Android ${{ inputs.publish }} (${{ inputs.bump }})
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+env:
+  VERSION_REQUEST: ${{ inputs.bump == 'custom' && inputs.custom_version || inputs.bump }}
+
+jobs:
+  build:
+    name: Build and sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      version_code: ${{ steps.version.outputs.version_code }}
+    steps:
+      - name: Check the request
+        env:
+          PUBLISH: ${{ inputs.publish }}
+          BUMP: ${{ inputs.bump }}
+          CUSTOM: ${{ inputs.custom_version }}
+          HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          HAS_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+          HAS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' }}
+          HAS_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' }}
+        run: |
+          ok=true
+          for name in HAS_KEYSTORE HAS_STORE_PASSWORD HAS_ALIAS HAS_KEY_PASSWORD; do
+            if [ "${!name}" != true ]; then ok=false; fi
+          done
+          if [ "$ok" != true ]; then
+            echo "::error::Add the four ANDROID_* signing secrets first. See Releasing in the README."
+            exit 1
+          fi
+          if [ "$BUMP" = custom ] && [ -z "$CUSTOM" ]; then
+            echo "::error::Enter the version in custom_version."
+            exit 1
+          fi
+          if [ "$PUBLISH" != build-only ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Releases can only be made from main."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Set the version
+        id: version
+        run: node scripts/version.mjs "$VERSION_REQUEST"
+
+      - name: Refuse to reuse a released version
+        if: inputs.publish != 'build-only'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::v$VERSION already exists. Choose a version change."
+            exit 1
+          fi
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Type check and lint
+        run: |
+          npx expo customize tsconfig.json >/dev/null
+          npx tsc --noEmit
+          npx eslint . --max-warnings 0
+
+      - name: Expo health check (advice only)
+        run: npx --yes expo-doctor
+        continue-on-error: true
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Add the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/upload.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          escape() { printf '%s' "$1" | sed 's/\\/\\\\/g'; }
+          mkdir -p "$HOME/.gradle"
+          {
+            echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+            echo "android.injected.signing.store.file=$keystore"
+            echo "android.injected.signing.store.password=$(escape "$STORE_PASSWORD")"
+            echo "android.injected.signing.key.alias=$(escape "$KEY_ALIAS")"
+            echo "android.injected.signing.key.password=$(escape "$KEY_PASSWORD")"
+          } >> "$HOME/.gradle/gradle.properties"
+
+      - name: Build the APK and app bundle
+        working-directory: android
+        run: ./gradlew assembleRelease bundleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.keystore" "$HOME/.gradle/gradle.properties"
+
+      - name: Check the signature and collect files
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          out=android/app/build/outputs
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          certs=$("$apksigner" verify --print-certs "$out/apk/release/app-release.apk")
+          if grep -q 'CN=Android Debug' <<<"$certs"; then
+            echo "::error::The APK is signed with the debug key."
+            exit 1
+          fi
+          mkdir dist
+          cp "$out/apk/release/app-release.apk" dist/GlobalQR.apk
+          cp "$out/bundle/release/app-release.aab" "dist/GlobalQR-v$VERSION.aab"
+          cp "$out/mapping/release/mapping.txt" "dist/mapping-v$VERSION.txt"
+          (cd dist && sha256sum GlobalQR.apk *.aab > SHA256SUMS.txt)
+          {
+            echo "## GlobalQR $VERSION (versionCode $VERSION_CODE)"
+            echo '| File | Size |'
+            echo '|---|---|'
+            (cd dist && for file in *; do echo "| $file | $(du -h "$file" | cut -f1) |"; done)
+            echo
+            grep -i 'SHA-256 digest' <<<"$certs" || true
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: GlobalQR-v${{ steps.version.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 90
+
+  release:
+    name: Create the GitHub release
+    needs: build
+    if: inputs.publish != 'build-only'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: GlobalQR-v${{ needs.build.outputs.version }}
+          path: dist
+
+      - name: Record the version and tag it
+        run: |
+          node scripts/version.mjs "$VERSION_REQUEST"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --quiet; then
+            git commit -am "chore: release $VERSION"
+          fi
+          git tag -a "v$VERSION" -m "GlobalQR $VERSION"
+          git push --atomic origin HEAD:main "v$VERSION"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ inputs.notes }}
+          DRAFT: ${{ inputs.publish == 'draft-release' }}
+        run: |
+          gh release create "v$VERSION" dist/GlobalQR.apk dist/SHA256SUMS.txt \
+            --title "GlobalQR $VERSION" \
+            --notes "$NOTES" \
+            --generate-notes \
+            --verify-tag \
+            --draft="$DRAFT"

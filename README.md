@@ -18,7 +18,9 @@ and what looks wrong with it, before you act. Decoding happens on your phone.
 [![zxing-cpp 2.3.0](https://img.shields.io/badge/zxing--cpp-2.3.0-C8F751?style=for-the-badge&logo=cplusplus&logoColor=0B0C0F&labelColor=C8F751)](https://github.com/zxing-cpp/zxing-cpp)
 [![MIT License](https://img.shields.io/badge/License-MIT-0B0C0F?style=for-the-badge)](LICENSE)
 
-[Check before you act](#check-before-you-act) · [Features](#features) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Scanner module](#scanner-module) · [Privacy](#privacy)
+**[Download for Android](https://github.com/faizhussain7/GQR-GlobalQR/releases)**
+
+[Check before you act](#check-before-you-act) · [Features](#features) · [Download](#download) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Scanner module](#scanner-module) · [Privacy](#privacy)
 
 </div>
 
@@ -107,6 +109,12 @@ Every scan gets a plain verdict, with the reason, and it can be read aloud.
 | **Barcode or text** | The content as it is | Copy it, or search a product number |
 
 **Formats:** QR, Micro QR, Data Matrix, Aztec, PDF417, Code 128, EAN-13, EAN-8, UPC-A and UPC-E.
+
+## Download
+
+1. Open the [Releases page](https://github.com/faizhussain7/GQR-GlobalQR/releases) and download **GlobalQR.apk** from the newest release.
+2. Open the file on your Android phone. If asked, allow your browser or file app to install apps.
+3. To update, install the newer APK over the old one. Your data stays.
 
 ## Quick start
 

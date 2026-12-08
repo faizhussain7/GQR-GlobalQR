@@ -54,3 +54,5 @@ modules/*/android/.gradle/
 
 # local QR test codes
 qr-tests/
+
+*.keystore
