@@ -37,14 +37,12 @@ const ACTIONS: { action: string; label: string; Icon: LucideIcon; tile?: boolean
   { action: 'history', label: 'History', Icon: History },
 ]
 
-// The four the launcher lists first when you hold the app icon.
 const MENU = ACTIONS.slice(1, 5)
 
 const failed = () => showDialog('Could not add it', 'Your launcher or phone did not accept the request.')
 
 const check = (request: Promise<boolean> | undefined) => request?.then((ok) => ok || failed(), failed)
 
-// A preview of the home screen: the chosen icon with its press-and-hold menu.
 function Stage({ preview, name }: { preview: number; name: string }) {
   const dark = palettes.dark
   return (

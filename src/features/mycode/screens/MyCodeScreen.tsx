@@ -79,7 +79,6 @@ export default function MyCodeScreen() {
   const info = code ? describe(code) : null
   const amount = request.code === code ? request.value : ''
   const shown = code && amount ? buildPayUrl(code, amount) : code
-  // A UPI code that already names an amount keeps it.
   const canAsk = info?.type === 'UPI' && !info.data.am
   const size = Math.max(180, Math.min(width - 104, height - 480, 320))
 
@@ -118,7 +117,6 @@ export default function MyCodeScreen() {
       { width: 1024, height: 1024 }
     )
 
-  // Replace, so the new code does not leave a second copy of this page behind Create.
   const add = () =>
     codes.length < MAX_CODES
       ? router.replace('/create')
@@ -266,7 +264,6 @@ export default function MyCodeScreen() {
         </Box>
       )}
 
-      {/* The card's code is see-through for the light effect, so sharing uses this solid copy, kept off screen. */}
       {shown ? (
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={OFFSCREEN}>
           <QRCode value={shown} size={320} quietZone={16} getRef={(ref) => (svg.current = ref)} />

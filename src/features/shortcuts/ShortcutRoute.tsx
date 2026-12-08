@@ -2,7 +2,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect } from 'react'
 import { useScanStore } from '../../store/useScanStore'
 
-// Every shortcut, tile and widget button lands here, so Back always returns to the scanner.
 export default function ShortcutRoute() {
   const router = useRouter()
   const { action, id } = useLocalSearchParams<{ action?: string; id?: string }>()

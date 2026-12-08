@@ -13,7 +13,6 @@ type Request = { id: number; title: string; message?: string; actions: DialogAct
 const useDialogs = create<{ queue: Request[] }>(() => ({ queue: [] }))
 let lastId = 0
 
-/** Same arguments as React Native's Alert.alert, drawn with Tamagui. */
 export function showDialog(title: string, message?: string, actions: DialogAction[] = [{ text: 'OK' }]) {
   useDialogs.setState((s) => ({ queue: [...s.queue, { id: ++lastId, title, message, actions }] }))
 }
@@ -25,12 +24,10 @@ export function Dialog({
   children,
   lift = 0,
 }: {
-  /** Android back button. */
   onClose: () => void
   title: string
   message?: string
   children: ReactNode
-  /** Space kept free below the card, for the keyboard. */
   lift?: number
 }) {
   useEffect(() => {
@@ -82,7 +79,6 @@ export function DialogHost() {
   const request = useDialogs((s) => s.queue[0])
   if (!request) return null
 
-  // The main action sits first, Cancel last.
   const actions = [...request.actions].sort((a, b) => Number(a.style === 'cancel') - Number(b.style === 'cancel'))
 
   return (

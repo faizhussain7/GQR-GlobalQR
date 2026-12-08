@@ -17,7 +17,6 @@ type PrefsStore = Settings & {
   setPref: <K extends keyof Settings>(key: K, value: Settings[K]) => void
   dismissIntro: () => void
   rememberPayee: (id: string, name: string) => void
-  /** Puts the code first. False when the list is full. */
   addCode: (code: string) => boolean
   removeCode: (code: string) => void
 }
@@ -57,7 +56,6 @@ export const usePrefsStore = create<PrefsStore>()(
       name: '@globalqr_prefs',
       storage: createJSONStorage(() => AsyncStorage),
       version: 1,
-      // Version 0 kept a single code in `myCode`.
       migrate: (saved, version) => {
         const { myCode, ...state } = saved as PrefsStore & { myCode?: string | null }
         return (version < 1 ? { ...state, myCodes: myCode ? [myCode] : [] } : saved) as PrefsStore

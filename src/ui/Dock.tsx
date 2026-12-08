@@ -4,12 +4,9 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, typ
 import * as Haptics from './haptics'
 import { BOUNCY, EASE_OUT, pop, SPRING } from './motion'
 
-// How much wider the pressed segment gets. Its neighbours give up the same amount, so the bar keeps its width.
 const GROW = 8
-// Extra room on the curved side of an end segment, where the round capsule would cut into a caption.
 const CURVE = 8
 
-/** The dark glass the docks are made of. */
 export const GLASS = 'rgba(20,22,28,0.82)'
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
@@ -18,13 +15,10 @@ export type DockItem = {
   label: string
   onPress: () => void
   children: ReactNode
-  /** Space on each side of the content. */
   pad: number
-  /** Small text under the content, on screens wide enough for it. */
   caption?: string
   captionColor?: string
   background?: string
-  /** For on/off items: the colour that floods the segment while on. */
   activeColor?: string
   active?: boolean
 }
@@ -48,7 +42,6 @@ function Segment({
 }) {
   const { active = false } = item
   const caption = captioned ? item.caption : undefined
-  // A caption is wider than an icon, so it needs less space around it.
   const pad = caption ? Math.max(6, item.pad - 11) : item.pad
   const start = caption && index === 0 ? CURVE : 0
   const end = caption && index === count - 1 ? CURVE : 0
@@ -115,7 +108,6 @@ function Segment({
   )
 }
 
-/** Buttons joined into one glass capsule, split by full-height dividers. */
 export function Dock({
   items,
   height,
@@ -125,7 +117,6 @@ export function Dock({
   items: DockItem[]
   height: number
   color: string
-  /** The narrowest screen, in points, that still has room for the captions. */
   captionsFrom: number
 }) {
   const captioned = useWindowDimensions().width >= captionsFrom

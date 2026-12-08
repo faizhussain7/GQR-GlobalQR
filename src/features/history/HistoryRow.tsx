@@ -9,7 +9,6 @@ import { QR_TYPES } from '../../ui/qrTypes'
 import { SwipeRow } from '../../ui/SwipeRow'
 import type { Entry } from './historyList'
 
-// Style-only press feedback. Rows are recycled and numerous, so they carry no animation values of their own.
 const Press = styled(View, { cursor: 'pointer', opacity: 'press:0.55' })
 
 export const HistoryRow = memo(function HistoryRow({
@@ -23,7 +22,6 @@ export const HistoryRow = memo(function HistoryRow({
 }: {
   entry: Entry
   palette: typeof palettes.light
-  /** Only the row being opened takes part in the shared transition. */
   opening: boolean
   onOpen: (entry: Entry) => void
   onNote: (entry: Entry) => void

@@ -5,7 +5,6 @@ const WEEK = 7 * 24 * 60 * 60 * 1000
 
 type Saved = { url: string; at: number }
 
-// The listing page names the app's current icon. It is large, so the address is remembered for a week.
 async function findIcon(id: string) {
   const page = await fetch(`https://play.google.com/store/apps/details?id=${id}&hl=en`)
   if (!page.ok) return null
@@ -15,7 +14,6 @@ async function findIcon(id: string) {
   return image ? `${image[1]}=s128-rp` : null
 }
 
-/** The icon of a Google Play app, or null while unknown (first visit offline, for example). */
 export function useStoreIcon(id: string) {
   const [url, setUrl] = useState<string | null>(null)
 
@@ -33,7 +31,6 @@ export function useStoreIcon(id: string) {
       await AsyncStorage.setItem(key, JSON.stringify({ url: found, at: Date.now() } satisfies Saved))
     }
 
-    // Offline or blocked: keep whatever is already shown.
     load().catch(() => {})
     return () => {
       mounted = false

@@ -8,7 +8,6 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 const BACK = { duration: 900, dampingRatio: 0.42 }
 const ANGLE = 16
 
-// A card you can tip in 3D with a finger, with a glare that follows. `flip` swings it in on arrival.
 export function TiltCard({ children, radius = 28, flip }: { children: ReactNode; radius?: number; flip?: boolean }) {
   'use no memo'
   const reduced = useReducedMotion()

@@ -1,9 +1,6 @@
 import AppIntents
 import UIKit
 
-// Compiled into the app target by modules/device/app.plugin.js, so Siri, Spotlight,
-// the Shortcuts app and the Action button can find these.
-
 @MainActor
 private func openGlobalQR(_ action: String) {
   guard let url = URL(string: "globalqr://shortcut?action=\(action)") else { return }

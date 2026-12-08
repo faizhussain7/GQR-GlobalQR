@@ -16,11 +16,9 @@ export type Row = string | Entry
 
 type Filter = { type: QRType | null; starred: boolean; query: string }
 
-// Building a formatter is slow, so each one is made once.
 const clock = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' })
 const calendar = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
 
-// The store replaces only the item that changed, so unchanged scans are never prepared twice.
 const cache = new WeakMap<ScanHistoryItem, Entry>()
 
 export function prepare(item: ScanHistoryItem): Entry {
@@ -43,7 +41,6 @@ export function prepare(item: ScanHistoryItem): Entry {
   return entry
 }
 
-/** Every word typed has to appear somewhere in the scan. */
 export function filterEntries(entries: Entry[], { type, starred, query }: Filter) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   return entries.filter(
@@ -51,7 +48,6 @@ export function filterEntries(entries: Entry[], { type, starred, query }: Filter
   )
 }
 
-/** One flat list with a heading before each day. Entries arrive newest first. */
 export function toRows(entries: Entry[], now = new Date()): Row[] {
   const today = now.toDateString()
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toDateString()

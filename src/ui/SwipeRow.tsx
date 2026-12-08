@@ -20,7 +20,6 @@ const tick = () => {
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
 }
 
-// Mounted only once a row has been swiped, so resting rows stay cheap.
 function Underlay({ x }: { x: SharedValue<number> }) {
   'use no memo'
   const palette = usePalette()
@@ -64,7 +63,6 @@ export function SwipeRow({
   const armed = useSharedValue(0)
   const [swiped, setSwiped] = useState<string | null>(null)
 
-  // The list reuses this view for other scans.
   useLayoutEffect(() => {
     cancelAnimation(x)
     x.set(0)

@@ -1,7 +1,6 @@
 import * as Haptics from 'expo-haptics'
 import { usePrefsStore } from '../store/usePrefsStore'
 
-// Same calls as expo-haptics, silenced when haptics are turned off in Settings.
 export const ImpactFeedbackStyle = Haptics.ImpactFeedbackStyle
 export const NotificationFeedbackType = Haptics.NotificationFeedbackType
 

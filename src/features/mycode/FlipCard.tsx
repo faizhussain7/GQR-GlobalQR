@@ -23,13 +23,11 @@ const ANGLE = 18
 const REST = { duration: 900, dampingRatio: 0.45 }
 const TURN = { duration: 800, dampingRatio: 0.72 }
 const FLICK = 900
-// How far the light lags behind the finger.
 const NEAR = { duration: 260, dampingRatio: 1 }
 const FAR = { duration: 750, dampingRatio: 0.9 }
 
 const Tilt = createContext<{ x: SharedValue<number>; y: SharedValue<number> } | null>(null)
 
-/** Content that floats above the card: the larger the depth, the further it travels when the card tips. */
 export function Layer({ depth, children, style }: { depth: number; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   'use no memo'
   const tilt = useContext(Tilt)
@@ -39,7 +37,6 @@ export function Layer({ depth, children, style }: { depth: number; children: Rea
   return <Animated.View style={[style, move]}>{children}</Animated.View>
 }
 
-// A card you can tip in any direction. Double tap turns it over, a quick flick asks for the next one.
 export function FlipCard({
   front,
   back,
@@ -137,7 +134,6 @@ export function FlipCard({
   }))
   const frontFace = useAnimatedStyle(() => ({ opacity: turn.get() < 90 ? 1 : 0 }))
   const backFace = useAnimatedStyle(() => ({ opacity: turn.get() < 90 ? 0 : 1 }))
-  // Drawn first on each face, so the light is behind the code and never veils it.
   const flow = <Flow lead={lead} trail={trail} on={glow} bloom={bloom} radius={radius} />
 
   const face = [styles.face, { borderRadius: radius }]

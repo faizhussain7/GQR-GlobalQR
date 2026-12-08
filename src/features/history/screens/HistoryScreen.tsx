@@ -26,7 +26,6 @@ const AnimatedList = Animated.createAnimatedComponent(FlashList) as unknown as R
 const PINNED = 112
 
 const keyOf = (row: ListRow) => (typeof row === 'string' ? row : row.item.id)
-// Headings and scans are recycled separately.
 const typeOf = (row: ListRow) => (typeof row === 'string' ? 'heading' : 'scan')
 
 const remove = (id: string) => {
@@ -103,7 +102,6 @@ export default function HistoryScreen() {
   const types = useMemo(() => [...new Set(scanHistory.map((s) => s.type))], [scanHistory])
   const active = type && types.includes(type) ? type : null
 
-  // The field and the pills respond at once; the list catches up just after.
   const filter = useMemo(() => ({ type: active, starred, query }), [active, starred, query])
   const applied = useDeferredValue(filter)
   const visible = useMemo(() => filterEntries(entries, applied), [entries, applied])
@@ -125,7 +123,6 @@ export default function HistoryScreen() {
       Haptics.selectionAsync()
       useScanStore.getState().setCurrentScan(entry.item)
       setOpening(entry.item.id)
-      // One frame so the row has its transition tags before the screen changes.
       requestAnimationFrame(() => router.push({ pathname: '/result', params: { from: 'history' } }))
     },
     [router]

@@ -1,6 +1,5 @@
 import Svg, { Path } from 'react-native-svg'
 
-// The Google Play triangle, in its four colours.
 export function PlayLogo({ size = 18 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">

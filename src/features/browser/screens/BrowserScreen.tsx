@@ -262,7 +262,6 @@ export default function BrowserScreen() {
 
       <Box flex={1}>
         {target.url ? (
-          // The type argument is needed: without one the library's props resolve to never.
           <WebView<object>
             key={`${target.load}-${settings.javaScript}-${settings.desktopSite}-${settings.privateMode}`}
             ref={web}
@@ -348,7 +347,6 @@ export default function BrowserScreen() {
                   role="button"
                   onPress={() => {
                     setMenu(false)
-                    // Clear cache has no `run`: it needs the web view, which must not be read while rendering.
                     if (a.run) a.run()
                     else web.current?.clearCache?.(true)
                   }}

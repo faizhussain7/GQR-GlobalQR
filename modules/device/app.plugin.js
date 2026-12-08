@@ -1,4 +1,3 @@
-/* global __dirname */
 const fs = require('fs')
 const path = require('path')
 const { IOSConfig, withAndroidManifest, withDangerousMod, withInfoPlist, withXcodeProject } = require('expo/config-plugins')
@@ -40,8 +39,6 @@ const isLauncher = (activity) =>
     filter.category?.some((c) => c.$['android:name'] === 'android.intent.category.LAUNCHER')
   )
 
-// List this plugin before expo-alternate-app-icons: mods run in reverse order, and the
-// icon aliases have to exist before the shortcuts can be attached to them.
 const withAndroidShortcuts = (config) => {
   config = withDangerousMod(config, [
     'android',
@@ -67,7 +64,6 @@ const withAndroidShortcuts = (config) => {
 }
 
 const withIosShortcuts = (config) => {
-  // iOS shows at most four.
   config = withInfoPlist(config, (mod) => {
     mod.modResults.UIApplicationShortcutItems = STATIC.slice(0, 4).map((s) => ({
       UIApplicationShortcutItemType: s.id,

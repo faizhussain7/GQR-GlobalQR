@@ -35,8 +35,6 @@ const config = createTamagui({
 
 type AppConfig = typeof config
 declare module '@tamagui/core' {
-  // Tamagui's way of typing the config: the interface must be empty.
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   interface TamaguiCustomConfig extends AppConfig {}
 }
 

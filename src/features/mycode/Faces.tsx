@@ -26,18 +26,7 @@ export function describe(code: string) {
   return { type, data, title: headline(type, data, code), detail, ...QR_TYPES[type] }
 }
 
-export function Front({
-  code,
-  shown,
-  size,
-  amount,
-}: {
-  code: string
-  /** What the QR holds: the code, plus an amount when one is set. */
-  shown: string
-  size: number
-  amount?: string
-}) {
+export function Front({ code, shown, size, amount }: { code: string; shown: string; size: number; amount?: string }) {
   const info = describe(code)
   return (
     <Box alignItems="center" gap={14} padding={20}>

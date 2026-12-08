@@ -19,7 +19,6 @@ internal object Shortcuts {
       .setLongLabel(label.take(48).ifBlank { "GlobalQR" })
       .setIcon(Icon.createWithResource(context, drawable(icon)))
       .setIntent(intent(context, url))
-    // The launcher entry is whichever app icon alias is enabled right now.
     context.packageManager.getLaunchIntentForPackage(context.packageName)?.component?.let { builder.setActivity(it) }
     return builder.build()
   }

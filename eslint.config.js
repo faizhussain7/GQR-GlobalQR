@@ -6,4 +6,12 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  {
+    files: ['modules/**/app.plugin.js'],
+    languageOptions: { globals: { __dirname: 'readonly' } },
+  },
+  {
+    files: ['tamagui.config.ts'],
+    rules: { '@typescript-eslint/no-empty-object-type': 'off' },
+  },
 ]);

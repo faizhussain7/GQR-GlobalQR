@@ -2,7 +2,6 @@ import { Switch } from '@tamagui/switch'
 import { View } from 'react-native'
 import { usePalette } from './palette'
 
-// Only draws the switch. The row around it takes the press (see ToggleRow).
 export function Toggle({ value }: { value: boolean }) {
   const palette = usePalette()
   return (

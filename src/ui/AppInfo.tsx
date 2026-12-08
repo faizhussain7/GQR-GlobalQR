@@ -20,7 +20,6 @@ const APPS = [
   { id: 'com.mfhapps.trendingui', name: 'UITrends' },
 ]
 
-// Links open in the app's own browser. Its menu can still hand a page to the system browser.
 function useOpenLink() {
   const router = useRouter()
   return (url: string) => router.push({ pathname: '/browser', params: { url } })

@@ -23,7 +23,6 @@ export function useShortcutSync() {
     device?.setRecentShortcuts?.(items).catch(() => {})
   }, [enabled, history])
 
-  // iOS quick actions arrive through the native module; Android uses deep links.
   useEffect(() => {
     const take = () =>
       device?.takeShortcutUrl?.().then(

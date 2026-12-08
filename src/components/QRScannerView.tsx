@@ -22,7 +22,6 @@ import { Particles } from '../ui/Particles'
 import { palettes } from '../ui/palette'
 import { Body, Box, Button, Label, Title } from '../ui/primitives'
 
-// The frame processor runs on its own JS runtime, whose global object holds its state.
 declare const global: object
 
 const { accent } = palettes.dark

@@ -1,6 +1,5 @@
 const { withXcodeProject } = require('expo/config-plugins')
 
-// Smaller, faster release builds of the app target. Debug builds are left alone.
 const SETTINGS = {
   DEAD_CODE_STRIPPING: 'YES',
   LLVM_LTO: 'YES_THIN',

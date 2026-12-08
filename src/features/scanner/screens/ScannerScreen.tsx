@@ -113,7 +113,6 @@ export default function ScannerScreen() {
   })
   useEffect(() => {
     if (!action) return
-    // Wait for the screen to be focused, otherwise leaving it switches the torch off again.
     const timer = setTimeout(() => {
       router.setParams({ action: undefined })
       if (action === 'torch') setTorch(true)

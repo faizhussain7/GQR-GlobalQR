@@ -15,7 +15,6 @@ type DeviceModule = {
   setFullBrightness?(on: boolean): Promise<void>
   addListener(event: 'onSharedImage', listener: (payload: { uri: string }) => void): { remove(): void }
   addListener(event: 'onShortcut', listener: () => void): { remove(): void }
-  // Optional: missing until the app is rebuilt, or on the other platform.
   setRecentShortcuts?(items: RecentShortcut[]): Promise<void>
   takeShortcutUrl?(): Promise<string | null>
   getShortcutSupport?(): Promise<ShortcutSupport>

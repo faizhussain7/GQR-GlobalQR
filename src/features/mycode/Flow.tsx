@@ -4,7 +4,6 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg'
 
 export type Light = { x: SharedValue<number>; y: SharedValue<number> }
 
-// A round pool of colour that fades to nothing, so it has no edge to see.
 function Pool({
   light,
   size,
@@ -45,7 +44,6 @@ function Pool({
   )
 }
 
-/** Green light under the card's content. The wide pool trails the small one, which makes it flow. */
 export function Flow({
   lead,
   trail,
