@@ -249,4 +249,4 @@ Issues and pull requests are welcome. Fork the repository, create a branch, run 
 
 ## License
 
-[MIT](LICENSE) © 2026 [faizhussain7](https://github.com/faizhussain7)
+[MIT](LICENSE) © 2026 MFH App Studio ([faizhussain7](https://github.com/faizhussain7)). Open source components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
