@@ -58,7 +58,7 @@ jobs:
             if [ "${!name}" != true ]; then ok=false; fi
           done
           if [ "$ok" != true ]; then
-            echo "::error::Add the four ANDROID_* signing secrets first. See Releasing in the README."
+            echo "::error::Add the four ANDROID_* signing secrets first."
             exit 1
           fi
           if [ "$BUMP" = custom ] && [ -z "$CUSTOM" ]; then

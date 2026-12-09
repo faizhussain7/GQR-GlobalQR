@@ -39,7 +39,6 @@ if (version !== from) {
   edit('app.json', /("version": ")\d+\.\d+\.\d+/, version)
   edit('app.json', /("versionCode": )\d+/, versionCode)
   edit('package.json', /("version": ")\d+\.\d+\.\d+/, version)
-  edit('README.md', /(!\[Version )\d+\.\d+\.\d+(\]\(https:\/\/img\.shields\.io\/badge\/Version-)\d+\.\d+\.\d+/, version)
 
   const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'))
   lock.version = lock.packages[''].version = version

@@ -12,13 +12,14 @@
 A QR and barcode scanner that tells you what a code will do,<br />
 and what looks wrong with it, before you act. Decoding happens on your phone.
 
-![Version 2.0.1](https://img.shields.io/badge/Version-2.0.1-C8F751?style=for-the-badge&labelColor=0B0C0F)
+[![Latest release](https://img.shields.io/github/v/release/faizhussain7/GQR-GlobalQR?style=for-the-badge&color=C8F751&labelColor=0B0C0F&label=Version)](https://github.com/faizhussain7/GQR-GlobalQR/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/faizhussain7/GQR-GlobalQR/total?style=for-the-badge&color=C8F751&labelColor=0B0C0F&label=Downloads)](https://github.com/faizhussain7/GQR-GlobalQR/releases)
 [![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-0B0C0F?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev)
 [![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-0B0C0F?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactnative.dev)
 [![zxing-cpp 2.3.0](https://img.shields.io/badge/zxing--cpp-2.3.0-C8F751?style=for-the-badge&logo=cplusplus&logoColor=0B0C0F&labelColor=C8F751)](https://github.com/zxing-cpp/zxing-cpp)
 [![MIT License](https://img.shields.io/badge/License-MIT-0B0C0F?style=for-the-badge)](LICENSE)
 
-**[Download for Android](https://github.com/faizhussain7/GQR-GlobalQR/releases)**
+**[Download the latest APK](https://github.com/faizhussain7/GQR-GlobalQR/releases/latest/download/GlobalQR.apk)** · [All releases](https://github.com/faizhussain7/GQR-GlobalQR/releases)
 
 [Check before you act](#check-before-you-act) · [Features](#features) · [Download](#download) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Scanner module](#scanner-module) · [Privacy](#privacy)
 
@@ -112,9 +113,11 @@ Every scan gets a plain verdict, with the reason, and it can be read aloud.
 
 ## Download
 
-1. Open the [Releases page](https://github.com/faizhussain7/GQR-GlobalQR/releases) and download **GlobalQR.apk** from the newest release.
+1. Download the [latest GlobalQR.apk](https://github.com/faizhussain7/GQR-GlobalQR/releases/latest/download/GlobalQR.apk). The link always points to the newest release.
 2. Open the file on your Android phone. If asked, allow your browser or file app to install apps.
 3. To update, install the newer APK over the old one. Your data stays.
+
+To check the file, compare `shasum -a 256 GlobalQR.apk` with `SHA256SUMS.txt` on the release page.
 
 ## Quick start
 
@@ -214,7 +217,9 @@ assets/logos/         Four logo variants
 
 - Codes are decoded and checked on your device.
 - Scan history, payees, your own code, bookmarks and browsing history are stored on your device.
-- The app uses the network when you browse or search for a product.
+- The app uses the network when you browse or search for a product, and to load app icons from Google Play.
+
+To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## Icons
 
