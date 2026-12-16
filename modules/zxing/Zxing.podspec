@@ -13,7 +13,8 @@ Pod::Spec.new do |s|
   s.dependency 'VisionCamera'
   s.dependency 'zxing-cpp'
 
-  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
-  s.source_files = '**/*.{h,m,mm,swift}'
-  s.public_header_files = 'ZxingReader.h'
+  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'CLANG_CXX_LANGUAGE_STANDARD' => 'c++20' }
+  s.source_files = 'ios/**/*.{h,m,mm,swift}', 'cpp/**/*.{hpp,cpp}'
+  s.private_header_files = 'cpp/**/*.hpp'
+  s.public_header_files = 'ios/ZxingReader.h'
 end

@@ -1,5 +1,5 @@
 {
   "platforms": ["apple", "android"],
-  "apple": { "modules": ["ZxingModule"] },
+  "apple": { "modules": ["ZxingModule"], "podspecPath": "Zxing.podspec" },
   "android": { "modules": ["expo.modules.zxing.ZxingModule"] }
 }

@@ -16,7 +16,7 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg'
 import { Camera, useCameraDevice, useCameraPermission, useFrameProcessor } from 'react-native-vision-camera'
 import { useRunOnJS } from 'react-native-worklets-core'
-import { scanFrame } from '../../modules/zxing'
+import { scanFrame, type LiveCode } from '../../modules/zxing'
 import { BOUNCY, Burst, pop, rise } from '../ui/motion'
 import { Particles } from '../ui/Particles'
 import { palettes } from '../ui/palette'
@@ -28,6 +28,7 @@ const { accent } = palettes.dark
 const RADIUS = 32
 const ARM = 36
 const SCAN_INTERVAL_MS = 125
+const LIVE_INTERVAL_MS = 66
 
 const roundedSquare = (x: number, y: number, s: number, r: number) =>
   `M${x + r} ${y}H${x + s - r}A${r} ${r} 0 0 1 ${x + s} ${y + r}V${y + s - r}A${r} ${r} 0 0 1 ${x + s - r} ${y + s}` +
@@ -163,7 +164,9 @@ export default function QRScannerView({
   accept,
   caught,
   continuous,
+  onLive,
 }: {
+  onLive?: (codes: LiveCode[]) => void
   continuous?: boolean
   onCodesScanned: (codes: string[]) => void
   torch: boolean
@@ -220,6 +223,9 @@ export default function QRScannerView({
   }
   const onValues = useRunOnJS(handleValues, [focused, paused, onCodesScanned, accept, continuous])
 
+  const live = onLive != null
+  const onTracked = useRunOnJS((codes: LiveCode[]) => onLive?.(codes), [onLive])
+
   const touchStart = ({ nativeEvent }: GestureResponderEvent) => {
     touch.current =
       nativeEvent.touches.length === 1 ? { x: nativeEvent.locationX, y: nativeEvent.locationY, at: Date.now() } : null
@@ -236,17 +242,21 @@ export default function QRScannerView({
   const frameProcessor = useFrameProcessor(
     (frame) => {
       'worklet'
-      const state = global as unknown as { lastScanAt?: number }
+      const state = global as unknown as { lastScanAt?: number; showing?: boolean }
       const now = performance.now()
-      if (now - (state.lastScanAt ?? 0) < SCAN_INTERVAL_MS) return
+      if (now - (state.lastScanAt ?? 0) < (live ? LIVE_INTERVAL_MS : SCAN_INTERVAL_MS)) return
       state.lastScanAt = now
       const found = scanFrame(frame)
-      if (!found.length) return
+      if (live) {
+        if (found.length || state.showing) onTracked(found)
+        state.showing = found.length > 0
+        return
+      }
       const texts: string[] = []
-      for (let i = 0; i < found.length; i++) texts.push(found[i].text)
-      onValues(texts)
+      for (let i = 0; i < found.length; i++) if (found[i].seen) texts.push(found[i].text)
+      if (texts.length) onValues(texts)
     },
-    [onValues]
+    [onValues, onTracked, live]
   )
 
   if (!hasPermission) {
@@ -297,7 +307,7 @@ export default function QRScannerView({
           enableZoomGesture
         />
       </View>
-      <Viewfinder color={tone} live={focused && foreground && !paused} caught={caught} />
+      {!live && <Viewfinder color={tone} live={focused && foreground && !paused} caught={caught} />}
     </Box>
   )
 }

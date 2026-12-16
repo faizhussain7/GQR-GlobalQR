@@ -1,2 +1,4 @@
 -keep class zxingcpp.** { *; }
 -keep class expo.modules.zxing.** { *; }
+-keep class expo.modules.zxing.TrackedCode { *; }
+-keep class expo.modules.zxing.CodeTracker { *; }

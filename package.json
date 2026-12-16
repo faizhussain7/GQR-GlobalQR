@@ -1,7 +1,7 @@
 {
   "name": "global-qr-scanner",
   "main": "expo-router/entry",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "license": "MIT",
   "scripts": {
     "start": "expo start",

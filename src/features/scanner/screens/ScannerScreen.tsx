@@ -3,13 +3,13 @@ import { File, Paths } from 'expo-file-system'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { StatusBar } from 'expo-status-bar'
-import { ClipboardPaste, Flashlight, FlashlightOff, Globe, Grid2x2Plus, History, ImageUp, ListChecks, QrCode, ScanQrCode, type LucideIcon } from 'lucide-react-native'
+import { ClipboardPaste, Flashlight, FlashlightOff, Globe, Grid2x2Plus, History, ImageUp, ListChecks, QrCode, ScanEye, ScanQrCode, type LucideIcon } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image } from 'react-native'
+import { ActivityIndicator, BackHandler, Image } from 'react-native'
 import Animated, { FadeInUp } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { device } from '../../../../modules/device'
-import { decodeImage } from '../../../../modules/zxing'
+import { decodeImage, type LiveCode } from '../../../../modules/zxing'
 import QRScannerView from '../../../components/QRScannerView'
 import { usePrefsStore } from '../../../store/usePrefsStore'
 import { useScanStore } from '../../../store/useScanStore'
@@ -24,18 +24,17 @@ import { assess, type Verdict } from '../../../utils/safety'
 import VerdictCard, { LEVELS } from '../../result/components/VerdictCard'
 import { showDialog } from '../../../ui/dialog'
 import { BatchPanel } from '../BatchPanel'
+import { LensOverlay } from '../LensOverlay'
 
 function QuickAction({
   Icon,
   label,
   on,
-  disabled,
   onPress,
 }: {
   Icon: LucideIcon
   label: string
   on?: boolean
-  disabled?: boolean
   onPress: () => void
 }) {
   const tone = on ? palettes.dark.onAccent : 'white'
@@ -50,8 +49,6 @@ function QuickAction({
       backgroundColor={(on ? palettes.dark.accent : GLASS) as any}
       role="button"
       aria-selected={on}
-      disabled={disabled}
-      opacity={disabled ? 0.5 : 1}
       onPress={onPress}
     >
       <Icon size={15} color={tone} />
@@ -74,12 +71,23 @@ export default function ScannerScreen() {
   const [caught, setCaught] = useState(false)
   const [batch, setBatch] = useState<string[] | null>(null)
   const [reading, setReading] = useState(false)
+  const [live, setLive] = useState<LiveCode[] | null>(null)
   const opening = useRef<ReturnType<typeof setTimeout>>(undefined)
   const ignored = useRef(new Set<string>())
 
   useEffect(() => () => clearTimeout(opening.current), [])
 
-  useFocusEffect(useCallback(() => () => setTorch(false), []))
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        setTorch(false)
+        setLive((codes) => codes && [])
+      },
+      []
+    )
+  )
+
+  const onLive = useCallback((codes: LiveCode[]) => setLive((list) => list && codes), [])
 
   const show = (scan: ParsedQRData) => {
     setPreview(null)
@@ -119,6 +127,52 @@ export default function ScannerScreen() {
     if (codes.length === 1) handleCode(codes[0])
     else setChoices(codes)
   }
+
+  const endBatch = (then?: () => void) => {
+    const end = () => {
+      setBatch(null)
+      then?.()
+    }
+    if (!batch?.length) return end()
+    showDialog('End this batch?', 'The list is cleared. Scans saved to history stay there.', [
+      { text: 'Keep scanning', style: 'cancel' },
+      { text: 'End batch', style: 'destructive', onPress: end },
+    ])
+  }
+
+  const toggleLive = () => {
+    if (live) return setLive(null)
+    endBatch(() => {
+      setPreview(null)
+      setChoices([])
+      setLive([])
+    })
+  }
+
+  const toggleBatch = () => {
+    if (batch) return endBatch()
+    setLive(null)
+    setBatch([])
+  }
+
+  const back = () => {
+    if (preview) dismiss()
+    else if (choices.length) setChoices([])
+    else if (live) setLive(null)
+    else if (batch) endBatch()
+    else return false
+    return true
+  }
+  const onBack = useRef(back)
+  useEffect(() => {
+    onBack.current = back
+  })
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => onBack.current())
+      return () => subscription.remove()
+    }, [])
+  )
 
   const accept = useCallback(
     (code: string) => !ignored.current.has(code.trim()) && !batch?.includes(code.trim()),
@@ -208,10 +262,13 @@ export default function ScannerScreen() {
         accept={accept}
         torch={torch}
         continuous={batch != null}
+        onLive={live ? onLive : undefined}
         paused={caught || choices.length > 0 || preview != null}
         caught={caught}
         tone={preview ? LEVELS[preview.verdict.level].color : undefined}
       />
+
+      {live && <LensOverlay codes={live} onOpen={show} />}
 
       <Animated.View
         entering={FadeInUp.duration(260)}
@@ -246,13 +303,8 @@ export default function ScannerScreen() {
       <Box position="absolute" top={insets.top + 72} left={20} right={20}>
         <Row gap={8} justifyContent="flex-end">
           <QuickAction Icon={ClipboardPaste} label="Paste" onPress={paste} />
-          <QuickAction
-            Icon={ListChecks}
-            label="Batch"
-            on={batch != null}
-            disabled={Boolean(batch?.length)}
-            onPress={() => setBatch((list) => (list ? null : []))}
-          />
+          <QuickAction Icon={ScanEye} label="Live" on={live != null} onPress={toggleLive} />
+          <QuickAction Icon={ListChecks} label="Batch" on={batch != null} onPress={toggleBatch} />
         </Row>
       </Box>
 
@@ -265,7 +317,16 @@ export default function ScannerScreen() {
         </Box>
       )}
 
-      {batch && <BatchPanel codes={batch} bottom={insets.bottom} onClose={() => setBatch(null)} />}
+      {batch && (
+        <BatchPanel
+          codes={batch}
+          bottom={insets.bottom}
+          torch={torch}
+          onTorch={() => setTorch((on) => !on)}
+          onPhoto={scanPhoto}
+          onClose={() => endBatch()}
+        />
+      )}
 
       {!batch && (
       <Animated.View

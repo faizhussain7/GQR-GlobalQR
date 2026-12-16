@@ -56,3 +56,4 @@ modules/*/android/.gradle/
 qr-tests/
 
 *.keystore
+modules/*/android/.cxx/

@@ -18,9 +18,11 @@ private val FORMATS = setOf(
   BarcodeReader.Format.ITF,
   BarcodeReader.Format.CODABAR,
   BarcodeReader.Format.DATA_BAR,
-  BarcodeReader.Format.DATA_BAR_EXPANDED,
-  BarcodeReader.Format.DATA_BAR_LIMITED,
-  BarcodeReader.Format.MAXICODE,
+  BarcodeReader.Format.DATA_BAR_STK,
+  BarcodeReader.Format.DATA_BAR_EXP,
+  BarcodeReader.Format.DATA_BAR_EXP_STK,
+  BarcodeReader.Format.DATA_BAR_LTD,
+  BarcodeReader.Format.MAXI_CODE,
   BarcodeReader.Format.RMQR_CODE,
 )
 

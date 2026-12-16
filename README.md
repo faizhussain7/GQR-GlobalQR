@@ -16,7 +16,7 @@ and what looks wrong with it, before you act. Decoding happens on your phone.
 [![Downloads](https://img.shields.io/github/downloads/faizhussain7/GQR-GlobalQR/total?style=for-the-badge&color=C8F751&labelColor=0B0C0F&label=Downloads)](https://github.com/faizhussain7/GQR-GlobalQR/releases)
 [![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-0B0C0F?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev)
 [![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-0B0C0F?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactnative.dev)
-[![zxing-cpp 2.3.0](https://img.shields.io/badge/zxing--cpp-2.3.0-C8F751?style=for-the-badge&logo=cplusplus&logoColor=0B0C0F&labelColor=C8F751)](https://github.com/zxing-cpp/zxing-cpp)
+[![zxing-cpp 3.2.2](https://img.shields.io/badge/zxing--cpp-3.2.2-C8F751?style=for-the-badge&logo=cplusplus&logoColor=0B0C0F&labelColor=C8F751)](https://github.com/zxing-cpp/zxing-cpp)
 [![MIT License](https://img.shields.io/badge/License-MIT-0B0C0F?style=for-the-badge)](LICENSE)
 
 **[Download the latest APK](https://github.com/faizhussain7/GQR-GlobalQR/releases/latest/download/GlobalQR.apk)** · [All releases](https://github.com/faizhussain7/GQR-GlobalQR/releases)
@@ -57,6 +57,7 @@ Every scan gets a plain verdict, with the reason, and it can be read aloud.
 - Live camera scanning with torch and haptic feedback
 - Read a code from a photo, or share an image to GlobalQR
 - Pinch to zoom, tap to focus, and pick when several codes are in view
+- Live mode that labels every code in view as safe, check first or stop, before you tap
 - Batch mode to scan many codes in a row and share the list
 - Paste a copied screenshot, picture or text
 - zxing-cpp decoding, including rotated and inverted codes
