@@ -18,6 +18,15 @@ static NSString* FormatName(ZXIFormat format) {
     case DATA_MATRIX: return @"DATA_MATRIX";
     case AZTEC: return @"AZTEC";
     case PDF_417: return @"PDF_417";
+    case CODE_39: return @"CODE_39";
+    case CODE_93: return @"CODE_93";
+    case ITF: return @"ITF";
+    case CODABAR: return @"CODABAR";
+    case DATA_BAR: return @"DATA_BAR";
+    case DATA_BAR_EXPANDED: return @"DATA_BAR_EXPANDED";
+    case DATA_BAR_LIMITED: return @"DATA_BAR_LIMITED";
+    case MAXICODE: return @"MAXICODE";
+    case RMQR_CODE: return @"RMQR_CODE";
     default: return @"UNKNOWN";
   }
 }
@@ -30,7 +39,9 @@ static NSString* FormatName(ZXIFormat format) {
   if (self = [super init]) {
     ZXIReaderOptions* options = [[ZXIReaderOptions alloc] init];
     options.formats = @[ @(QR_CODE), @(MICRO_QR_CODE), @(EAN_13), @(EAN_8), @(UPC_A), @(UPC_E),
-                         @(CODE_128), @(DATA_MATRIX), @(AZTEC), @(PDF_417) ];
+                         @(CODE_128), @(DATA_MATRIX), @(AZTEC), @(PDF_417),
+                         @(CODE_39), @(CODE_93), @(ITF), @(CODABAR), @(DATA_BAR), @(DATA_BAR_EXPANDED),
+                         @(DATA_BAR_LIMITED), @(MAXICODE), @(RMQR_CODE) ];
     options.tryHarder = thorough;
     options.tryRotate = YES;
     options.tryInvert = YES;

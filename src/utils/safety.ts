@@ -89,6 +89,10 @@ export function assess({ type, data, raw }: ParsedQRData, memory: PayeeMemory): 
   switch (type) {
     case 'UPI':
       return assessPayment(data, memory)
+    case 'OTP':
+      return verdict(`Two-factor setup key${data.issuer ? ` for ${data.issuer}` : ''}`, [
+        { message: 'Anyone who has this code can create your sign-in codes. It is not saved to history.' },
+      ])
     case 'URL': {
       const host = raw.replace(/^https?:\/\//i, '').split(/[/?#]/)[0]
       return verdict(`Opens ${host.slice(host.lastIndexOf('@') + 1)}`, checkLink(data.url))

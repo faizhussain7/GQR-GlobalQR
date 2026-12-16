@@ -101,15 +101,16 @@ Every scan gets a plain verdict, with the reason, and it can be read aloud.
 | **UPI payment** | Payee, amount, UPI ID, note, reference | Set a missing amount and pick an installed UPI app |
 | **Link** | The full address and any warnings | Open in the app or the system browser |
 | **Wi-Fi** | Network, password (hidden until revealed), security | Join the network or copy the password |
-| **Contact** (vCard) | Name, phone, email, organisation, website | Save, call or email |
+| **Contact** (vCard, MECARD) | Name, phone, email, organisation, website | Save, call or email |
 | **Location** | Place and coordinates | Open the map |
 | **Calendar event** | Title, place and times | Add to calendar |
 | **Email** | Recipient, subject, message | Write the email |
 | **Phone** | Number | Call |
 | **SMS** | Number and message | Send the message |
+| **Two-factor key** | Service, account, setup key (hidden until revealed). Never saved to history | Open in your authenticator |
 | **Barcode or text** | The content as it is | Copy it, or search a product number |
 
-**Formats:** QR, Micro QR, Data Matrix, Aztec, PDF417, Code 128, EAN-13, EAN-8, UPC-A and UPC-E.
+**Formats:** QR, Micro QR, rMQR, Data Matrix, Aztec, PDF417, MaxiCode, Code 39, Code 93, Code 128, Codabar, ITF, DataBar, EAN-13, EAN-8, UPC-A and UPC-E.
 
 ## Download
 

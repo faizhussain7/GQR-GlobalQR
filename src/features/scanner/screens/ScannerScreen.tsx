@@ -17,7 +17,7 @@ import { Dock, GLASS } from '../../../ui/Dock'
 import { Sheet } from '../../../ui/Sheet'
 import { Ticker } from '../../../ui/Ticker'
 import { Box, Button, Label, Row, Tappable } from '../../../ui/primitives'
-import { parseQRCodeContent, type ParsedQRData } from '../../../utils/qrParser'
+import { isSecretCode, parseQRCodeContent, type ParsedQRData } from '../../../utils/qrParser'
 import { assess, type Verdict } from '../../../utils/safety'
 import VerdictCard, { LEVELS } from '../../result/components/VerdictCard'
 import { showDialog } from '../../../ui/dialog'
@@ -250,7 +250,7 @@ export default function ScannerScreen() {
                 }}
               >
                 <Label color="white" numberOfLines={2}>
-                  {code}
+                  {isSecretCode(code) ? 'Two-factor setup key' : code}
                 </Label>
               </Tappable>
             </Animated.View>

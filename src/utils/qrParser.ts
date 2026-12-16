@@ -1,4 +1,4 @@
-export type QRType = 'UPI' | 'URL' | 'WIFI' | 'VCARD' | 'EMAIL' | 'PHONE' | 'SMS' | 'GEO' | 'EVENT' | 'TEXT';
+export type QRType = 'UPI' | 'URL' | 'WIFI' | 'VCARD' | 'EMAIL' | 'PHONE' | 'SMS' | 'GEO' | 'EVENT' | 'OTP' | 'TEXT';
 
 export interface ParsedQRData {
   type: QRType;
@@ -17,11 +17,27 @@ export function parseQRCodeContent(content: string): ParsedQRData {
     };
   }
 
+  if (isSecretCode(trimmedContent)) {
+    return {
+      type: 'OTP',
+      raw: trimmedContent,
+      data: parseOtpContent(trimmedContent),
+    };
+  }
+
   if (/^https?:\/\//i.test(trimmedContent)) {
     return {
       type: 'URL',
       raw: trimmedContent,
       data: { url: trimmedContent },
+    };
+  }
+
+  if (/^www\.[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#]\S*)?$/i.test(trimmedContent)) {
+    return {
+      type: 'URL',
+      raw: trimmedContent,
+      data: { url: `https://${trimmedContent}` },
     };
   }
 
@@ -38,6 +54,14 @@ export function parseQRCodeContent(content: string): ParsedQRData {
       type: 'VCARD',
       raw: trimmedContent,
       data: parseVCardContent(trimmedContent),
+    };
+  }
+
+  if (/^MECARD:/i.test(trimmedContent)) {
+    return {
+      type: 'VCARD',
+      raw: trimmedContent,
+      data: parseMeCardContent(trimmedContent),
     };
   }
 
@@ -152,6 +176,34 @@ function parseVCardContent(vcardString: string) {
     const match = line.match(/^(?:[\w-]+\.)?([A-Za-z]+)(?:;[^:]*)?:(.*)$/);
     const key = match && keys[match[1].toUpperCase()];
     if (match && key && !data[key]) data[key] = match[2].trim();
+  }
+
+  return data;
+}
+
+export const isSecretCode = (content: string) => /^otpauth(-migration)?:/i.test(content.trim());
+
+function parseOtpContent(content: string) {
+  const [, label = '', query = ''] = content.match(/^otpauth:\/\/[^/?]+\/?([^?]*)\??(.*)$/i) ?? [];
+  const params = new URLSearchParams(query);
+  const name = decodeText(label);
+  const split = name.indexOf(':');
+  return {
+    issuer: params.get('issuer') || (split > 0 ? name.slice(0, split) : ''),
+    account: name.slice(split + 1).trim(),
+    secret: params.get('secret') || '',
+  };
+}
+
+function parseMeCardContent(card: string) {
+  const keys: Record<string, string> = { N: 'name', TEL: 'phone', EMAIL: 'email', ORG: 'organization', URL: 'url' };
+  const data: Record<string, string> = {};
+
+  for (const [, field, value] of card.slice(7).matchAll(/([A-Z-]+):((?:\\.|[^;\\])*)/gi)) {
+    const key = keys[field.toUpperCase()];
+    if (!key || data[key]) continue;
+    const parts = key === 'name' ? value.split(/(?<!\\),/).reverse() : [value];
+    data[key] = parts.join(' ').replace(/\\(.)/g, '$1').trim();
   }
 
   return data;

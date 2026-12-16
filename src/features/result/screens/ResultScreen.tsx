@@ -8,6 +8,7 @@ import {
   EyeOff,
   ExternalLink,
   Globe,
+  KeyRound,
   Mail,
   MapPin,
   MessageSquare,
@@ -83,6 +84,11 @@ function fields({ type, data, raw }: ParsedQRData): Field[] {
       { label: 'Where', value: data.location },
       { label: 'Starts', value: data.start && new Date(data.start).toLocaleString() },
       { label: 'Ends', value: data.end && new Date(data.end).toLocaleString() },
+    ],
+    OTP: [
+      { label: 'Service', value: data.issuer },
+      { label: 'Account', value: data.account },
+      { label: 'Setup key', value: data.secret, secret: true },
     ],
     TEXT: [{ label: 'Content', value: raw }],
   }
@@ -164,6 +170,8 @@ function actions({ type, data, raw }: ParsedQRData) {
             },
           ]
         : []
+    case 'OTP':
+      return [{ label: 'Open in authenticator', Icon: KeyRound, run: () => open(raw) }]
     case 'TEXT': {
       const search = SEARCH_ENGINES[useBrowserStore.getState().settings.searchEngine].url
       return [
@@ -188,7 +196,7 @@ function FieldRow({ label, value, secret, divider }: Field & { value: string; di
       {secret && (
         <IconButton
           Icon={shown ? EyeOff : Eye}
-          label={shown ? 'Hide password' : 'Show password'}
+          label={`${shown ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
           size={40}
           onPress={() => setShown((s) => !s)}
         />
@@ -306,7 +314,12 @@ export default function ResultScreen() {
         {scan.type !== 'TEXT' && (
           <Animated.View entering={rise(5)}>
             <Card paddingVertical={6}>
-              <FieldRow label="Raw data" value={scan.raw} divider={false} />
+              <FieldRow
+                label="Raw data"
+                value={scan.raw}
+                secret={scan.type === 'OTP' || (scan.type === 'WIFI' && Boolean(scan.data.password))}
+                divider={false}
+              />
             </Card>
           </Animated.View>
         )}
@@ -321,7 +334,11 @@ export default function ResultScreen() {
       <Header
         title={label}
         scrollY={scrollY}
-        right={<IconButton Icon={Share2} label="Share" onPress={() => Share.share({ message: scan.raw })} />}
+        right={
+          scan.type === 'OTP' ? undefined : (
+            <IconButton Icon={Share2} label="Share" onPress={() => Share.share({ message: scan.raw })} />
+          )
+        }
       />
     </Screen>
   )

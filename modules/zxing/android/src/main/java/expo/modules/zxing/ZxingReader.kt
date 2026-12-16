@@ -13,6 +13,15 @@ private val FORMATS = setOf(
   BarcodeReader.Format.DATA_MATRIX,
   BarcodeReader.Format.AZTEC,
   BarcodeReader.Format.PDF_417,
+  BarcodeReader.Format.CODE_39,
+  BarcodeReader.Format.CODE_93,
+  BarcodeReader.Format.ITF,
+  BarcodeReader.Format.CODABAR,
+  BarcodeReader.Format.DATA_BAR,
+  BarcodeReader.Format.DATA_BAR_EXPANDED,
+  BarcodeReader.Format.DATA_BAR_LIMITED,
+  BarcodeReader.Format.MAXICODE,
+  BarcodeReader.Format.RMQR_CODE,
 )
 
 fun createReader(thorough: Boolean) = BarcodeReader(

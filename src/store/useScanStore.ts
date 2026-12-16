@@ -1,4 +1,4 @@
-import { ParsedQRData } from "@/src/utils/qrParser";
+import { isSecretCode, ParsedQRData } from "@/src/utils/qrParser";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 
@@ -31,6 +31,8 @@ export const useScanStore = create<ScanStore>((set, get) => ({
   setCurrentScan: (scan) => set({ currentScan: scan }),
 
   addToHistory: async (scan) => {
+    if (isSecretCode(scan.raw)) return;
+
     const historyItem: ScanHistoryItem = {
       ...scan,
       id: `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -64,8 +66,12 @@ export const useScanStore = create<ScanStore>((set, get) => ({
     try {
       const storedHistory = await AsyncStorage.getItem(HISTORY_STORAGE_KEY);
       if (storedHistory) {
-        const history = JSON.parse(storedHistory);
+        const stored: ScanHistoryItem[] = JSON.parse(storedHistory);
+        const history = stored.filter((item) => !isSecretCode(item.raw));
         set({ scanHistory: history });
+        if (history.length !== stored.length) {
+          await AsyncStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+        }
       }
     } catch (error) {
       console.error("Error loading scan history:", error);

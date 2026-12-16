@@ -1,4 +1,4 @@
-import { CalendarDays, IndianRupee, Link2, Mail, MapPin, MessageSquare, Phone, Text, UserRound, Wifi } from 'lucide-react-native'
+import { CalendarDays, IndianRupee, KeyRound, Link2, Mail, MapPin, MessageSquare, Phone, Text, UserRound, Wifi } from 'lucide-react-native'
 import type { QRType } from '../utils/qrParser'
 
 export const QR_TYPES = {
@@ -11,6 +11,7 @@ export const QR_TYPES = {
   SMS: { label: 'Message', short: 'SMS', tint: '#C4A8FF', Icon: MessageSquare },
   GEO: { label: 'Location', short: 'Places', tint: '#B7E36B', Icon: MapPin },
   EVENT: { label: 'Calendar event', short: 'Events', tint: '#FFD86B', Icon: CalendarDays },
+  OTP: { label: 'Two-factor key', short: '2FA', tint: '#E8C9A0', Icon: KeyRound },
   TEXT: { label: 'Text', short: 'Text', tint: '#D8D8CE', Icon: Text },
 } satisfies Record<QRType, { label: string; short: string; tint: string; Icon: typeof Text }>
 
@@ -19,7 +20,7 @@ export function headline(type: QRType, data: Record<string, any>, raw: string): 
     case 'UPI':
       return data.pn || data.pa || raw
     case 'URL':
-      return raw.replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0] || raw
+      return raw.replace(/^(https?:\/\/)?(www\.)?/i, '').split(/[/?#]/)[0] || raw
     case 'WIFI':
       return data.ssid || 'Unnamed network'
     case 'VCARD':
@@ -33,6 +34,8 @@ export function headline(type: QRType, data: Record<string, any>, raw: string): 
       return data.label || `${data.latitude}, ${data.longitude}`
     case 'EVENT':
       return data.title || 'Event'
+    case 'OTP':
+      return data.issuer || data.account || 'Two-factor key'
     default:
       return raw
   }
