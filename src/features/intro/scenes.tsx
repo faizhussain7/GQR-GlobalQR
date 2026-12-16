@@ -25,7 +25,7 @@ export const STAGE = { width: 300, height: 340 }
 
 const ink = '#0B0C0F'
 const { accent, raised, line, muted } = palettes.dark
-const SPRING = { duration: 620, dampingRatio: 0.7 }
+const SPRING = { duration: 620, dampingRatio: 1 }
 
 type SceneProps = { active: boolean }
 

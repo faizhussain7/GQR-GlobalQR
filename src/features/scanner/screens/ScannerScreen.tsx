@@ -1,9 +1,11 @@
+import * as Clipboard from 'expo-clipboard'
+import { File, Paths } from 'expo-file-system'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { StatusBar } from 'expo-status-bar'
-import { Flashlight, FlashlightOff, Globe, Grid2x2Plus, History, ImageUp, QrCode, ScanQrCode } from 'lucide-react-native'
+import { ClipboardPaste, Flashlight, FlashlightOff, Globe, Grid2x2Plus, History, ImageUp, ListChecks, QrCode, ScanQrCode, type LucideIcon } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Image } from 'react-native'
+import { ActivityIndicator, Image } from 'react-native'
 import Animated, { FadeInUp } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { device } from '../../../../modules/device'
@@ -21,6 +23,44 @@ import { isSecretCode, parseQRCodeContent, type ParsedQRData } from '../../../ut
 import { assess, type Verdict } from '../../../utils/safety'
 import VerdictCard, { LEVELS } from '../../result/components/VerdictCard'
 import { showDialog } from '../../../ui/dialog'
+import { BatchPanel } from '../BatchPanel'
+
+function QuickAction({
+  Icon,
+  label,
+  on,
+  disabled,
+  onPress,
+}: {
+  Icon: LucideIcon
+  label: string
+  on?: boolean
+  disabled?: boolean
+  onPress: () => void
+}) {
+  const tone = on ? palettes.dark.onAccent : 'white'
+  return (
+    <Tappable
+      flexDirection="row"
+      alignItems="center"
+      gap={6}
+      height={36}
+      paddingHorizontal={14}
+      borderRadius={999}
+      backgroundColor={(on ? palettes.dark.accent : GLASS) as any}
+      role="button"
+      aria-selected={on}
+      disabled={disabled}
+      opacity={disabled ? 0.5 : 1}
+      onPress={onPress}
+    >
+      <Icon size={15} color={tone} />
+      <Label fontSize={13} color={tone as any}>
+        {label}
+      </Label>
+    </Tappable>
+  )
+}
 
 export default function ScannerScreen() {
   const router = useRouter()
@@ -32,6 +72,8 @@ export default function ScannerScreen() {
   const [choices, setChoices] = useState<string[]>([])
   const [preview, setPreview] = useState<{ scan: ParsedQRData; verdict: Verdict } | null>(null)
   const [caught, setCaught] = useState(false)
+  const [batch, setBatch] = useState<string[] | null>(null)
+  const [reading, setReading] = useState(false)
   const opening = useRef<ReturnType<typeof setTimeout>>(undefined)
   const ignored = useRef(new Set<string>())
 
@@ -65,20 +107,55 @@ export default function ScannerScreen() {
     setPreview(null)
   }
 
+  const collect = (codes: string[]) => {
+    const fresh = codes.map((code) => code.trim()).filter((code) => !isSecretCode(code) && !batch?.includes(code))
+    if (!fresh.length) return
+    if (usePrefsStore.getState().saveScans) fresh.forEach((code) => addToHistory(parseQRCodeContent(code)))
+    setBatch((list) => list && [...list, ...fresh.filter((code) => !list.includes(code))])
+  }
+
   const handleCodes = (codes: string[]) => {
+    if (batch) return collect(codes)
     if (codes.length === 1) handleCode(codes[0])
     else setChoices(codes)
   }
 
-  const accept = useCallback((code: string) => !ignored.current.has(code.trim()), [])
+  const accept = useCallback(
+    (code: string) => !ignored.current.has(code.trim()) && !batch?.includes(code.trim()),
+    [batch]
+  )
 
   const readImage = async (uri: string) => {
+    setReading(true)
     try {
       const found = await decodeImage(uri)
+      if (router.canDismiss()) router.dismissAll()
       if (found.length) handleCodes([...new Set(found.map((code) => code.text))])
       else showDialog('No code found', 'Try a sharper photo with the whole code visible.')
     } catch {
       showDialog('Could not read that photo', 'Please choose another image.')
+    } finally {
+      setReading(false)
+    }
+  }
+
+  const paste = async () => {
+    try {
+      if (await Clipboard.hasImageAsync()) {
+        const image = await Clipboard.getImageAsync({ format: 'png' })
+        if (image) {
+          const file = new File(Paths.cache, 'pasted.png')
+          if (!file.exists) file.create()
+          file.write(image.data.slice(image.data.indexOf(',') + 1), { encoding: 'base64' })
+          await readImage(file.uri)
+          return
+        }
+      }
+      const text = (await Clipboard.getStringAsync()).trim()
+      if (text) handleCodes([text])
+      else showDialog('Nothing to paste', 'Copy a screenshot, a picture of a code or its text first.')
+    } catch {
+      showDialog('Could not paste', 'Please try again.')
     }
   }
 
@@ -130,6 +207,7 @@ export default function ScannerScreen() {
         onCodesScanned={handleCodes}
         accept={accept}
         torch={torch}
+        continuous={batch != null}
         paused={caught || choices.length > 0 || preview != null}
         caught={caught}
         tone={preview ? LEVELS[preview.verdict.level].color : undefined}
@@ -165,6 +243,31 @@ export default function ScannerScreen() {
         </Row>
       </Animated.View>
 
+      <Box position="absolute" top={insets.top + 72} left={20} right={20}>
+        <Row gap={8} justifyContent="flex-end">
+          <QuickAction Icon={ClipboardPaste} label="Paste" onPress={paste} />
+          <QuickAction
+            Icon={ListChecks}
+            label="Batch"
+            on={batch != null}
+            disabled={Boolean(batch?.length)}
+            onPress={() => setBatch((list) => (list ? null : []))}
+          />
+        </Row>
+      </Box>
+
+      {reading && (
+        <Box position="absolute" top={0} bottom={0} left={0} right={0} alignItems="center" justifyContent="center">
+          <Row gap={10} paddingHorizontal={20} height={52} borderRadius={999} backgroundColor={GLASS}>
+            <ActivityIndicator color="white" />
+            <Label color="white">Reading image…</Label>
+          </Row>
+        </Box>
+      )}
+
+      {batch && <BatchPanel codes={batch} bottom={insets.bottom} onClose={() => setBatch(null)} />}
+
+      {!batch && (
       <Animated.View
         entering={rise(2)}
         pointerEvents="box-none"
@@ -223,6 +326,7 @@ export default function ScannerScreen() {
           ]}
         />
       </Animated.View>
+      )}
 
       {preview && (
         <Sheet floating color="#121419" bottom={insets.bottom} onClose={dismiss}>

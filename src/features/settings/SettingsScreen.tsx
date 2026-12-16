@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { Globe, Sparkles, Trash2 } from 'lucide-react-native'
+import { Globe, HardDriveDownload, HardDriveUpload, Sparkles, Trash2 } from 'lucide-react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useBrowserStore } from '../../store/useBrowserStore'
 import { usePrefsStore, type ThemeChoice } from '../../store/usePrefsStore'
+import { saveBackup, restoreBackup } from '../../utils/backup'
 import { useScanStore } from '../../store/useScanStore'
 import { AppInfo } from '../../ui/AppInfo'
 import { showDialog } from '../../ui/dialog'
@@ -27,6 +28,7 @@ export default function SettingsScreen() {
   const headerHeight = useHeaderHeight()
   const theme = usePrefsStore((s) => s.theme)
   const haptics = usePrefsStore((s) => s.haptics)
+  const lookupProducts = usePrefsStore((s) => s.lookupProducts)
   const saveScans = usePrefsStore((s) => s.saveScans)
   const setPref = usePrefsStore((s) => s.setPref)
   const showIntro = usePrefsStore((s) => s.showIntro)
@@ -40,6 +42,18 @@ export default function SettingsScreen() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Clear', style: 'destructive', onPress: () => clearHistory() },
     ])
+
+  const backUp = () =>
+    showDialog('Back up your data?', 'The file is not encrypted and can hold Wi-Fi passwords. Keep it somewhere private.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Back up', onPress: () => saveBackup().catch(() => showDialog('Could not back up', 'Please try again.')) },
+    ])
+
+  const restore = () =>
+    restoreBackup().then(
+      (added) => added && showDialog('Restored', `Added ${added.scans} scans and ${added.codes} of your codes.`),
+      () => showDialog('Could not restore', 'Choose a backup file made by GlobalQR.')
+    )
 
   return (
     <Screen>
@@ -74,6 +88,13 @@ export default function SettingsScreen() {
           />
           <ToggleRow
             divider
+            label="Look up product names"
+            hint="Sends barcode numbers to Open Food Facts."
+            value={lookupProducts}
+            onChange={(value) => setPref('lookupProducts', value)}
+          />
+          <ToggleRow
+            divider
             label="Haptic feedback"
             hint="Small vibrations on taps and results."
             value={haptics}
@@ -81,7 +102,12 @@ export default function SettingsScreen() {
           />
         </Section>
 
-        <Section title="More" index={2}>
+        <Section title="Your data" index={2}>
+          <LinkRow Icon={HardDriveDownload} label="Back up" hint="History and My codes, as one file" onPress={backUp} />
+          <LinkRow divider Icon={HardDriveUpload} label="Restore" hint="Add from a backup file" onPress={restore} />
+        </Section>
+
+        <Section title="More" index={3}>
           <LinkRow
             Icon={Globe}
             label="Browser settings"
@@ -94,7 +120,7 @@ export default function SettingsScreen() {
           )}
         </Section>
 
-        <AppInfo index={3} />
+        <AppInfo index={4} />
       </Animated.ScrollView>
       <Header title="Settings" scrollY={scrollY} />
     </Screen>

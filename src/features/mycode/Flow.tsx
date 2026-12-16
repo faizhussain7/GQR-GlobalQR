@@ -26,7 +26,7 @@ function Pool({
       { scale: 0.35 + bloom.get() * 0.65 },
     ],
   }))
-  const id = `pool-${size}`
+  const id = `pool-${size}-${color.slice(1)}`
 
   return (
     <Animated.View style={[styles.pool, { width: size, height: size }, style]}>
@@ -50,7 +50,11 @@ export function Flow({
   on,
   bloom,
   radius,
+  glow,
+  haze,
 }: {
+  glow: string
+  haze: string
   lead: Light
   trail: Light
   on: SharedValue<number>
@@ -59,8 +63,8 @@ export function Flow({
 }) {
   return (
     <Animated.View pointerEvents="none" style={[styles.clip, { borderRadius: radius }]}>
-      <Pool light={trail} size={520} color="#7BE495" on={on} bloom={bloom} />
-      <Pool light={lead} size={320} color="#C8F751" on={on} bloom={bloom} />
+      <Pool light={trail} size={520} color={haze} on={on} bloom={bloom} />
+      <Pool light={lead} size={320} color={glow} on={on} bloom={bloom} />
     </Animated.View>
   )
 }

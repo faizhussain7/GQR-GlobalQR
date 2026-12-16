@@ -8,7 +8,7 @@ const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 function Digit({ value, style }: { value: number; style: TextStyle }) {
   const y = useSharedValue(0)
   useEffect(() => {
-    y.set(withSpring(-value * HEIGHT, { duration: 600, dampingRatio: 0.75 }))
+    y.set(withSpring(-value * HEIGHT, { duration: 600, dampingRatio: 1 }))
   }, [value, y])
   const column = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }))
 

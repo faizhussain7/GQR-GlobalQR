@@ -16,8 +16,8 @@ import Animated, {
 
 export const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1)
 
-export const SPRING = { damping: 30, stiffness: 420, mass: 1 }
-export const BOUNCY = { damping: 14, stiffness: 420, mass: 0.8 }
+export const SPRING = { damping: 42, stiffness: 420, mass: 1 }
+export const BOUNCY = { damping: 38, stiffness: 420, mass: 0.8 }
 
 export const rise = (index = 0) =>
   FadeInDown.duration(320)
@@ -27,16 +27,15 @@ export const rise = (index = 0) =>
 
 export const pop = (delay = 0) =>
   new Keyframe({
-    0: { opacity: 0, transform: [{ scale: 0.6 }] },
-    70: { opacity: 1, transform: [{ scale: 1.12 }], easing: EASE_OUT },
-    100: { opacity: 1, transform: [{ scale: 1 }] },
+    0: { opacity: 0, transform: [{ scale: 0.92 }] },
+    100: { opacity: 1, transform: [{ scale: 1 }], easing: EASE_OUT },
   })
-    .duration(360)
+    .duration(220)
     .delay(delay)
 
 export const leave = FadeOut.duration(140)
 export const reflow = LinearTransition.duration(220).easing(EASE_OUT)
-export const sharedMove = SharedTransition.springify(380).dampingRatio(0.92).fadeContent()
+export const sharedMove = SharedTransition.springify(380).dampingRatio(1).fadeContent()
 
 export function Pop({ on, children }: { on: unknown; children: ReactNode }) {
   const scale = useSharedValue(1)
@@ -45,7 +44,7 @@ export function Pop({ on, children }: { on: unknown; children: ReactNode }) {
   useEffect(() => {
     if (previous.current === on) return
     previous.current = on
-    scale.set(withSequence(withTiming(1.2, { duration: 90, easing: EASE_OUT }), withSpring(1, BOUNCY)))
+    scale.set(withSequence(withTiming(1.08, { duration: 90, easing: EASE_OUT }), withSpring(1, BOUNCY)))
   }, [on, scale])
 
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }))

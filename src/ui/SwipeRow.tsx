@@ -26,7 +26,7 @@ function Underlay({ x }: { x: SharedValue<number> }) {
   const star = useAnimatedStyle(() => ({ opacity: x.get() > 0 ? 1 : 0 }))
   const trash = useAnimatedStyle(() => ({ opacity: x.get() < 0 ? 1 : 0 }))
   const icon = useAnimatedStyle(() => ({
-    transform: [{ scale: withSpring(Math.abs(x.get()) > THRESHOLD ? 1.35 : 0.9, { duration: 260, dampingRatio: 0.6 }) }],
+    transform: [{ scale: withSpring(Math.abs(x.get()) > THRESHOLD ? 1.35 : 0.9, { duration: 260, dampingRatio: 1 }) }],
   }))
 
   return (
@@ -94,7 +94,7 @@ export function SwipeRow({
         return
       }
       if (!event.canceled && projected > THRESHOLD) scheduleOnRN(onStar, id)
-      x.set(withSpring(0, { duration: 380, dampingRatio: 0.72, velocity: event.velocityX }))
+      x.set(withSpring(0, { duration: 380, dampingRatio: 1, velocity: event.velocityX }))
     },
   })
 

@@ -37,9 +37,11 @@ import { Body, Box, Button, Card, IconButton, Muted, Row, Screen, Tappable, Titl
 import { headline, QR_TYPES } from '../../../ui/qrTypes'
 import { copy } from '../../../ui/toast'
 import type { ParsedQRData } from '../../../utils/qrParser'
+import { isProductCode } from '../../../utils/product'
 import { assess, checkLink } from '../../../utils/safety'
 import { formatAmount } from '../../../utils/upi'
 import PaymentCheck from '../components/PaymentCheck'
+import ProductCard from '../components/ProductCard'
 import VerdictCard from '../components/VerdictCard'
 import { showDialog } from '../../../ui/dialog'
 
@@ -175,7 +177,7 @@ function actions({ type, data, raw }: ParsedQRData) {
     case 'TEXT': {
       const search = SEARCH_ENGINES[useBrowserStore.getState().settings.searchEngine].url
       return [
-        ...(/^\d{8,14}$/.test(raw) ? [{ label: 'Search product', Icon: Search, run: () => browse(search + raw) }] : []),
+        ...(isProductCode(raw) ? [{ label: 'Search product', Icon: Search, run: () => browse(search + raw) }] : []),
         { label: 'Copy text', Icon: Copy, run: () => copy(raw) },
       ]
     }
@@ -270,6 +272,8 @@ export default function ResultScreen() {
           </Animated.View>
         )}
 
+        {scan.type === 'TEXT' && isProductCode(scan.raw) && <ProductCard key={scan.raw} code={scan.raw} />}
+
         {primary && (
           <Animated.View entering={rise(3)}>
             <Box gap={12}>
@@ -293,7 +297,7 @@ export default function ResultScreen() {
           <Animated.View entering={rise(4)}>
             <Card paddingVertical={6}>
               {rows.map((f, i) => (
-                <FieldRow key={f.label} {...f} value={f.value!} divider={i > 0} />
+                <FieldRow key={`${scan.raw}${f.label}`} {...f} value={f.value!} divider={i > 0} />
               ))}
             </Card>
           </Animated.View>
@@ -315,6 +319,7 @@ export default function ResultScreen() {
           <Animated.View entering={rise(5)}>
             <Card paddingVertical={6}>
               <FieldRow
+                key={scan.raw}
                 label="Raw data"
                 value={scan.raw}
                 secret={scan.type === 'OTP' || (scan.type === 'WIFI' && Boolean(scan.data.password))}

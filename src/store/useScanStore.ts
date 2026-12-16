@@ -18,6 +18,7 @@ interface ScanStore {
   loadHistory: () => Promise<void>;
   clearHistory: () => Promise<void>;
   removeFromHistory: (id: string) => Promise<void>;
+  importHistory: (items: ScanHistoryItem[]) => Promise<number>;
   updateHistoryItem: (id: string, patch: Pick<ScanHistoryItem, "favourite" | "note">) => Promise<void>;
 }
 
@@ -99,6 +100,23 @@ export const useScanStore = create<ScanStore>((set, get) => ({
     } catch (error) {
       console.error("Error removing from history:", error);
     }
+  },
+
+  importHistory: async (items) => {
+    const current = get().scanHistory;
+    const known = new Set(current.map((item) => item.raw));
+    const fresh = items.filter((item) => !known.has(item.raw) && Boolean(known.add(item.raw)));
+    const merged = [...current, ...fresh]
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .filter((item, index) => index < MAX_HISTORY_ITEMS || item.favourite);
+    set({ scanHistory: merged });
+
+    try {
+      await AsyncStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(merged));
+    } catch (error) {
+      console.error("Error importing history:", error);
+    }
+    return fresh.filter((item) => merged.includes(item)).length;
   },
 
   updateHistoryItem: async (id, patch) => {

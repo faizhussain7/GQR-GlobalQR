@@ -5,7 +5,7 @@ import { StyleSheet } from 'react-native'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
 
-const BACK = { duration: 900, dampingRatio: 0.42 }
+const BACK = { duration: 900, dampingRatio: 1 }
 const ANGLE = 16
 
 export function TiltCard({ children, radius = 28, flip }: { children: ReactNode; radius?: number; flip?: boolean }) {

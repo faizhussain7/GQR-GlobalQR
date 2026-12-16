@@ -1,53 +1,37 @@
 import { useFocusEffect, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { ArrowLeft, IndianRupee, Plus, RefreshCw, Share2, Trash2 } from 'lucide-react-native'
+import { ArrowLeft, Maximize2, Palette, Plus, Share2, Trash2 } from 'lucide-react-native'
 import { useCallback, useRef, useState } from 'react'
-import { AppState, ScrollView, useWindowDimensions, View } from 'react-native'
-import QRCode from 'react-native-qrcode-svg'
-import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated'
+import { AppState, Keyboard, useWindowDimensions, View } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { device } from '../../../../modules/device'
 import { MAX_CODES, usePrefsStore } from '../../../store/usePrefsStore'
 import { Dock, GLASS } from '../../../ui/Dock'
-import { Dialog, showDialog } from '../../../ui/dialog'
+import { showDialog } from '../../../ui/dialog'
 import * as Haptics from '../../../ui/haptics'
-import { Input } from '../../../ui/Input'
 import { rise } from '../../../ui/motion'
-import { Body, Box, Button, IconButton, Label, Muted, Row, Tappable, Title } from '../../../ui/primitives'
+import { Body, Box, Button, IconButton, Label, Muted, Row, Title } from '../../../ui/primitives'
 import { copy } from '../../../ui/toast'
 import { shareFile } from '../../../utils/shareFile'
-import { buildPayUrl, isAmount } from '../../../utils/upi'
+import { buildPayUrl } from '../../../utils/upi'
+import { AmountChips } from '../AmountChips'
+import { Aurora } from '../Aurora'
+import { CodeDeck } from '../CodeDeck'
+import { CodeRail } from '../CodeRail'
 import { Back, describe, Front, INK, SOFT } from '../Faces'
 import { FlipCard } from '../FlipCard'
+import { Fit } from '../Fit'
+import { Present } from '../Present'
+import { AmountSheet, NameSheet, useKeyboardHeight } from '../Sheets'
+import { QrArt } from '../QrArt'
+import { StylePanel } from '../StylePanel'
+import { themeOf } from '../themes'
+import { useGyroTilt } from '../useGyroTilt'
 
 const brighten = (on: boolean) => device?.setFullBrightness?.(on).catch(() => {})
 
 const OFFSCREEN = { position: 'absolute', left: -2000, top: 0 } as const
-
-function AmountDialog({ value, onSet, onClose }: { value: string; onSet: (value: string) => void; onClose: () => void }) {
-  const [text, setText] = useState(value)
-  const valid = isAmount(text)
-  return (
-    <Dialog title="Ask for an amount" message="The code will request exactly this much." onClose={onClose} lift={220}>
-      <Input
-        autoFocusNative
-        keyboardType="decimal-pad"
-        placeholder="Amount in ₹"
-        aria-label="Amount in rupees"
-        value={text}
-        onChangeText={setText}
-      />
-      <Box gap={8}>
-        <Button onPress={() => (valid ? onSet(text) : showDialog('Enter a valid amount', 'For example 250 or 99.50.'))}>
-          Set amount
-        </Button>
-        <Button kind="secondary" onPress={() => (value ? onSet('') : onClose())}>
-          {value ? 'Remove amount' : 'Cancel'}
-        </Button>
-      </Box>
-    </Dialog>
-  )
-}
 
 export default function MyCodeScreen() {
   const router = useRouter()
@@ -55,13 +39,20 @@ export default function MyCodeScreen() {
   const { width, height } = useWindowDimensions()
   const codes = usePrefsStore((s) => s.myCodes)
   const removeCode = usePrefsStore((s) => s.removeCode)
-  const [selected, setSelected] = useState<string>()
-  const [step, setStep] = useState(0)
+  const [selected, setSelected] = useState<string | undefined>(() => usePrefsStore.getState().lastCode)
+  const setLastCode = usePrefsStore((s) => s.setLastCode)
+  const [naming, setNaming] = useState(false)
+  const [presenting, setPresenting] = useState(false)
   const [flipped, setFlipped] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const [asking, setAsking] = useState(false)
   const [request, setRequest] = useState({ code: '', value: '' })
   const svg = useRef<any>(null)
+  const [styling, setStyling] = useState(false)
+  const codeStyles = usePrefsStore((s) => s.codeStyles)
+  const setCodeStyle = usePrefsStore((s) => s.setCodeStyle)
+  const gyro = useGyroTilt()
+  const keyboard = useKeyboardHeight()
 
   useFocusEffect(
     useCallback(() => {
@@ -80,18 +71,18 @@ export default function MyCodeScreen() {
   const amount = request.code === code ? request.value : ''
   const shown = code && amount ? buildPayUrl(code, amount) : code
   const canAsk = info?.type === 'UPI' && !info.data.am
-  const size = Math.max(180, Math.min(width - 104, height - 480, 320))
+  const size = Math.max(160, Math.min(width - 104, height - 560, 300))
+  const editing = asking || naming || styling
+  const theme = themeOf(code ? codeStyles[code]?.theme : undefined)
+  const shape = (code && codeStyles[code]?.shape) || 'liquid'
 
-  const open = (next: number, direction: number) => {
-    setStep(direction)
+  const open = (next: number) => {
+    if (next === index) return
+    Haptics.selectionAsync()
     setSelected(codes[next])
+    setLastCode(codes[next])
     setFlipped(false)
     setRevealed(false)
-  }
-
-  const flick = (direction: 1 | -1) => {
-    Haptics.selectionAsync()
-    open((index + direction + codes.length) % codes.length, direction)
   }
 
   const flip = () => {
@@ -105,6 +96,20 @@ export default function MyCodeScreen() {
     if (info.type === 'UPI') copy(info.data.pa, 'UPI ID copied')
     else if (info.type === 'WIFI') copy(info.data.ssid, 'Network name copied')
     else copy(code, 'Code copied')
+  }
+
+  const titles = codes.map((item) => describe(item).title)
+  const names = codes.map((item, i) => {
+    const own = codeStyles[item]?.name
+    if (own) return own
+    const twin = titles.indexOf(titles[i]) !== titles.lastIndexOf(titles[i])
+    return (twin && describe(item).detail) || titles[i]
+  })
+
+  const ask = (value: string) => {
+    if (!code) return
+    setRequest({ code, value })
+    setFlipped(false)
   }
 
   const share = () =>
@@ -138,8 +143,9 @@ export default function MyCodeScreen() {
     ])
 
   return (
-    <Box flex={1} backgroundColor="#FFFFFF" paddingTop={insets.top + 8} paddingBottom={insets.bottom + 16}>
+    <Box flex={1} backgroundColor="#FFFFFF" paddingTop={insets.top + 8} paddingBottom={insets.bottom + (keyboard ? keyboard + 8 : 12)}>
       <StatusBar style="dark" />
+      <Aurora theme={theme} tilt={gyro} />
       <Row justifyContent="space-between" paddingHorizontal={24}>
         <IconButton
           Icon={ArrowLeft}
@@ -148,69 +154,104 @@ export default function MyCodeScreen() {
           background={SOFT}
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         />
-        {code ? <IconButton Icon={Trash2} label="Remove this code" color={INK} background={SOFT} onPress={remove} /> : null}
+        {code ? (
+            <IconButton Icon={Trash2} label="Remove this code" color={INK} background={SOFT} onPress={remove} />
+        ) : null}
       </Row>
 
       {code && shown ? (
         <>
-          {codes.length > 1 && (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={{ flexGrow: 0, marginTop: 12 }}
-              contentContainerStyle={{ paddingHorizontal: 24, gap: 8 }}
-            >
-              {codes.map((item, i) => {
-                const { Icon, title } = describe(item)
+          <Fit>
+            <CodeDeck
+              codes={codes}
+              index={index}
+              width={size + 58}
+              onSelect={open}
+              render={(item, i, deck) => {
                 const active = i === index
+                const look = codeStyles[item]
+                const painted = themeOf(look?.theme)
+                const sum = request.code === item ? request.value : ''
                 return (
-                  <Tappable
-                    key={item}
-                    flexDirection="row"
-                    alignItems="center"
-                    gap={8}
-                    height={40}
-                    paddingHorizontal={14}
-                    borderRadius={999}
-                    backgroundColor={(active ? INK : SOFT) as any}
-                    role="tab"
-                    aria-selected={active}
-                    onPress={() => {
-                      Haptics.selectionAsync()
-                      open(i, Math.sign(i - index))
-                    }}
-                  >
-                    <Icon size={15} color={active ? '#FFFFFF' : INK} />
-                    <Label fontSize={14} color={(active ? '#FFFFFF' : INK) as any} numberOfLines={1} maxWidth={140}>
-                      {title}
-                    </Label>
-                  </Tappable>
+                  <FlipCard
+                    active={active}
+                    deck={deck}
+                    gyro={gyro}
+                    glowColor={painted.glow}
+                    hazeColor={painted.haze}
+                    flipped={active && flipped}
+                    onFlip={flip}
+                    onHold={hold}
+                    front={
+                      <Front
+                        code={item}
+                        shown={sum ? buildPayUrl(item, sum) : item}
+                        size={size}
+                        amount={sum}
+                        theme={painted}
+                        shape={look?.shape ?? 'liquid'}
+                        tagged={active}
+                        name={look?.name}
+                      />
+                    }
+                    back={<Back code={item} revealed={active && revealed} onReveal={() => setRevealed((value) => !value)} />}
+                  />
                 )
-              })}
-            </ScrollView>
-          )}
-
-          <Box flex={1} alignItems="center" justifyContent="center" gap={20}>
-            <Animated.View
-              key={code}
-              entering={
-                step > 0 ? FadeInRight.springify().damping(18) : step < 0 ? FadeInLeft.springify().damping(18) : undefined
-              }
-            >
-              <FlipCard
-                flipped={flipped}
-                onFlip={flip}
-                onHold={hold}
-                onFlick={codes.length > 1 ? flick : undefined}
-                front={<Front code={code} shown={shown} size={size} amount={amount} />}
-                back={<Back code={code} revealed={revealed} onReveal={() => setRevealed((value) => !value)} />}
+              }}
+            />
+            {codes.length > 1 && !editing && (
+              <CodeRail
+                codes={codes}
+                names={names}
+                index={index}
+                onSelect={(next) => {
+                  if (next !== index) return open(next)
+                  setFlipped(false)
+                  setNaming(true)
+                }}
               />
-            </Animated.View>
-            <Muted color="#5C5F66" textAlign="center" paddingHorizontal={24}>
-              Double tap to flip · hold to copy{codes.length > 1 ? ' · flick for the next' : ''}
+            )}
+            {canAsk && !editing && (
+              <AmountChips value={amount} color={theme.from} onPick={ask}
+                onOther={() => {
+                  setFlipped(false)
+                  setAsking(true)
+                }}
+              />
+            )}
+            {!editing && (
+              <Muted color="#5C5F66" textAlign="center" paddingHorizontal={24}>
+              {codes.length > 1 ? 'Swipe to switch · tap the name to rename · ' : ''}Double tap to flip
             </Muted>
-          </Box>
+            )}
+          </Fit>
 
+          {asking ? (
+            <AmountSheet key={code} value={amount} onChange={ask} onClose={() => setAsking(false)} />
+          ) : naming ? (
+            <NameSheet
+              key={code}
+              value={codeStyles[code]?.name ?? ''}
+              onClose={() => setNaming(false)}
+              onSave={(name) => {
+                Keyboard.dismiss()
+                setCodeStyle(code, { name })
+                setNaming(false)
+              }}
+            />
+          ) : styling ? (
+            <StylePanel
+              theme={theme}
+              shape={shape}
+              onTheme={(id) => setCodeStyle(code, { theme: id })}
+              onShape={(next) => setCodeStyle(code, { shape: next })}
+              onRename={() => {
+                setStyling(false)
+                setNaming(true)
+              }}
+              onClose={() => setStyling(false)}
+            />
+          ) : (
           <Animated.View entering={rise(2)} style={{ alignItems: 'center' }}>
             <Dock
               height={64}
@@ -218,23 +259,22 @@ export default function MyCodeScreen() {
               captionsFrom={330}
               items={[
                 {
-                  label: 'Flip the card',
-                  caption: 'Flip',
+                  label: 'Change colours and shape',
+                  caption: 'Style',
                   pad: 21,
-                  onPress: flip,
-                  children: <RefreshCw size={23} color="white" />,
+                  onPress: () => {
+                    setFlipped(false)
+                    setStyling(true)
+                  },
+                  children: <Palette size={23} color="white" />,
                 },
-                ...(canAsk
-                  ? [
-                      {
-                        label: 'Ask for an amount',
-                        caption: 'Amount',
-                        pad: 21,
-                        onPress: () => setAsking(true),
-                        children: <IndianRupee size={23} color="white" />,
-                      },
-                    ]
-                  : []),
+                {
+                  label: 'Show full screen',
+                  caption: 'Present',
+                  pad: 21,
+                  onPress: () => setPresenting(true),
+                  children: <Maximize2 size={22} color="white" />,
+                },
                 { label: 'Add a code', caption: 'Add', pad: 21, onPress: add, children: <Plus size={23} color="white" /> },
                 {
                   label: 'Share',
@@ -251,6 +291,7 @@ export default function MyCodeScreen() {
               ]}
             />
           </Animated.View>
+          )}
         </>
       ) : (
         <Box flex={1} alignItems="center" justifyContent="center" gap={20} paddingHorizontal={24}>
@@ -266,21 +307,22 @@ export default function MyCodeScreen() {
 
       {shown ? (
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={OFFSCREEN}>
-          <QRCode value={shown} size={320} quietZone={16} getRef={(ref) => (svg.current = ref)} />
+          <QrArt value={shown} size={320} theme={theme} shape={shape} plate getRef={(ref) => (svg.current = ref)} />
         </View>
       ) : null}
 
-      {asking && code ? (
-        <AmountDialog
-          value={amount}
-          onClose={() => setAsking(false)}
-          onSet={(value) => {
-            setRequest({ code, value })
-            setFlipped(false)
-            setAsking(false)
-          }}
+      {presenting && code && shown ? (
+        <Present
+          value={shown}
+          title={codeStyles[code]?.name || info?.title || ''}
+          detail={info?.detail || info?.label || ''}
+          amount={amount}
+          theme={theme}
+          shape={shape}
+          onClose={() => setPresenting(false)}
         />
       ) : null}
+
     </Box>
   )
 }

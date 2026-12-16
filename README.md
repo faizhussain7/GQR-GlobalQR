@@ -57,6 +57,8 @@ Every scan gets a plain verdict, with the reason, and it can be read aloud.
 - Live camera scanning with torch and haptic feedback
 - Read a code from a photo, or share an image to GlobalQR
 - Pinch to zoom, tap to focus, and pick when several codes are in view
+- Batch mode to scan many codes in a row and share the list
+- Paste a copied screenshot, picture or text
 - zxing-cpp decoding, including rotated and inverted codes
 
 </td>
@@ -88,6 +90,8 @@ Every scan gets a plain verdict, with the reason, and it can be read aloud.
 ### Keep
 - The last 100 scans, saved on your device
 - Search, star, add notes and export to CSV
+- Back up and restore history and your codes
+- Optional product names for barcodes, from Open Food Facts
 - System, light and dark themes, four app icons, optional haptics and scan history, an animated tour you can replay from Settings
 
 </td>
@@ -218,7 +222,7 @@ assets/logos/         Four logo variants
 
 - Codes are decoded and checked on your device.
 - Scan history, payees, your own code, bookmarks and browsing history are stored on your device.
-- The app uses the network when you browse or search for a product, and to load app icons from Google Play.
+- The app uses the network when you browse or search for a product, to load app icons from Google Play and, only if you turn it on, to look up product names on Open Food Facts.
 
 To report a security problem, see [SECURITY.md](SECURITY.md).
 

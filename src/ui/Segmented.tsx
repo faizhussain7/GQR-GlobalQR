@@ -5,8 +5,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 import { usePalette } from './palette'
 import { Tappable } from './primitives'
 
-const LEAD = { duration: 260, dampingRatio: 0.78 }
-const TRAIL = { duration: 460, dampingRatio: 0.86 }
+const LEAD = { duration: 260, dampingRatio: 1 }
+const TRAIL = { duration: 460, dampingRatio: 1 }
 
 function Option({ label, active }: { label: string; active: boolean }) {
   const palette = usePalette()

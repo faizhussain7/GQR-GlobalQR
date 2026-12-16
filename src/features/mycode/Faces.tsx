@@ -1,5 +1,4 @@
 import { Copy, Eye, EyeOff, type LucideIcon } from 'lucide-react-native'
-import QRCode from 'react-native-qrcode-svg'
 import Animated from 'react-native-reanimated'
 import { sharedMove } from '../../ui/motion'
 import { Box, IconButton, Label, Muted, Row, Title, TypeTile } from '../../ui/primitives'
@@ -8,6 +7,9 @@ import { copy } from '../../ui/toast'
 import { parseQRCodeContent } from '../../utils/qrParser'
 import { formatAmount } from '../../utils/upi'
 import { Layer } from './FlipCard'
+import { QrArt } from './QrArt'
+import type { Shape } from './qrPath'
+import type { Theme } from './themes'
 
 export const INK = '#0B0C0F'
 export const SOFT = '#EAEAE3'
@@ -26,26 +28,46 @@ export function describe(code: string) {
   return { type, data, title: headline(type, data, code), detail, ...QR_TYPES[type] }
 }
 
-export function Front({ code, shown, size, amount }: { code: string; shown: string; size: number; amount?: string }) {
+export function Front({
+  code,
+  shown,
+  size,
+  amount,
+  theme,
+  shape,
+  tagged,
+  name,
+}: {
+  tagged?: boolean
+  name?: string
+  code: string
+  shown: string
+  size: number
+  amount?: string
+  theme: Theme
+  shape: Shape
+}) {
   const info = describe(code)
   return (
     <Box alignItems="center" gap={14} padding={20}>
       <Layer depth={9}>
         <Row gap={10} maxWidth={size}>
           <TypeTile Icon={info.Icon} tint={info.tint} size={36} />
-          <Title color={INK} fontSize={22} numberOfLines={1} flexShrink={1}>
-            {info.title}
+          <Title color={theme.from} fontSize={22} numberOfLines={1} flexShrink={1}>
+            {name || info.title}
           </Title>
         </Row>
       </Layer>
       <Layer depth={4}>
-        <Animated.View sharedTransitionTag="my-code" sharedTransitionStyle={sharedMove}>
-          <QRCode value={shown} size={size} quietZone={8} backgroundColor="transparent" />
+        <Animated.View sharedTransitionTag={tagged ? 'my-code' : undefined} sharedTransitionStyle={sharedMove}>
+          <Box padding={8}>
+            <QrArt value={shown} size={size} theme={theme} shape={shape} animate />
+          </Box>
         </Animated.View>
       </Layer>
       <Layer depth={13}>
         {amount ? (
-          <Box paddingHorizontal={18} paddingVertical={6} borderRadius={999} backgroundColor="#C8F751">
+          <Box paddingHorizontal={18} paddingVertical={6} borderRadius={999} backgroundColor={theme.glow as any}>
             <Label color={INK}>{formatAmount(amount)}</Label>
           </Box>
         ) : (

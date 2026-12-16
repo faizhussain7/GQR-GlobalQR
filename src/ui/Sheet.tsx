@@ -34,7 +34,7 @@ export function Sheet({
   const size = useSharedValue(screen)
 
   useEffect(() => {
-    y.set(withSpring(0, { duration: 420, dampingRatio: 0.82 }))
+    y.set(withSpring(0, { duration: 420, dampingRatio: 1 }))
   }, [y])
 
   const pan = usePanGesture({
@@ -51,7 +51,7 @@ export function Sheet({
       if (!event.canceled && y.get() + event.velocityY * 0.2 > size.get() * 0.4) {
         scheduleOnRN(onClose)
       } else {
-        y.set(withSpring(0, { duration: 360, dampingRatio: 0.8, velocity: event.velocityY }))
+        y.set(withSpring(0, { duration: 360, dampingRatio: 1, velocity: event.velocityY }))
       }
     },
   })

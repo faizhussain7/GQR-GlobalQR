@@ -30,7 +30,7 @@ export function Toast() {
   if (!message) return null
   return (
     <Animated.View
-      entering={FadeInUp.springify().damping(18).stiffness(260)}
+      entering={FadeInUp.duration(220)}
       exiting={FadeOutUp.duration(180)}
       pointerEvents="none"
       accessibilityLiveRegion="polite"

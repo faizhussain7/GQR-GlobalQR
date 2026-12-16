@@ -162,7 +162,9 @@ export default function QRScannerView({
   tone = accent,
   accept,
   caught,
+  continuous,
 }: {
+  continuous?: boolean
   onCodesScanned: (codes: string[]) => void
   torch: boolean
   paused: boolean
@@ -214,8 +216,9 @@ export default function QRScannerView({
     locked.current = true
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     onCodesScanned(fresh)
+    if (continuous) setTimeout(() => (locked.current = false), 900)
   }
-  const onValues = useRunOnJS(handleValues, [focused, paused, onCodesScanned, accept])
+  const onValues = useRunOnJS(handleValues, [focused, paused, onCodesScanned, accept, continuous])
 
   const touchStart = ({ nativeEvent }: GestureResponderEvent) => {
     touch.current =
