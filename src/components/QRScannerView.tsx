@@ -224,6 +224,9 @@ export default function QRScannerView({
   const onValues = useRunOnJS(handleValues, [focused, paused, onCodesScanned, accept, continuous])
 
   const live = onLive != null
+  useEffect(() => {
+    locked.current = live
+  }, [live])
   const onTracked = useRunOnJS((codes: LiveCode[]) => onLive?.(codes), [onLive])
 
   const touchStart = ({ nativeEvent }: GestureResponderEvent) => {

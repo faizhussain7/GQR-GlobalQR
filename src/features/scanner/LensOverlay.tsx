@@ -26,21 +26,34 @@ function toView({ points, aspect }: LiveCode, { width, height }: Size) {
   return [0, 2, 4, 6].map((i) => ({ x: left + points[i] * aspect * scale, y: top + points[i + 1] * scale }))
 }
 
-function Tag({ code, box, onOpen }: { code: LiveCode; box: Size; onOpen: (scan: ParsedQRData) => void }) {
-  const insets = useSafeAreaInsets()
+function place(codes: LiveCode[], box: Size, ceiling: number, floor: number) {
+  const taken: { x: number; y: number }[] = []
+  const spots = new Map<number, { x: number; y: number }>()
+  const free = (x: number, y: number) =>
+    y >= ceiling && y <= floor && taken.every((t) => Math.abs(t.x - x) >= TAG_WIDTH || Math.abs(t.y - y) >= TAG_HEIGHT + 4)
+
+  for (const code of codes) {
+    const corners = toView(code, box)
+    const xs = corners.map((p) => p.x)
+    const ys = corners.map((p) => p.y)
+    const centre = (Math.min(...xs) + Math.max(...xs)) / 2
+    const x = Math.min(Math.max(centre - TAG_WIDTH / 2, EDGE), box.width - TAG_WIDTH - EDGE)
+    const above = Math.min(...ys) - TAG_HEIGHT - GAP
+    const below = Math.max(...ys) + GAP
+    const step = TAG_HEIGHT + 6
+    const y =
+      [above, below, above - step, below + step, above - step * 2, below + step * 2].find((option) => free(x, option)) ??
+      Math.min(Math.max(above, ceiling), floor)
+    taken.push({ x, y })
+    spots.set(code.id, { x, y })
+  }
+  return spots
+}
+
+function Tag({ code, x, y, onOpen }: { code: LiveCode; x: number; y: number; onOpen: (scan: ParsedQRData) => void }) {
   const scan = parseQRCodeContent(code.text)
   const verdict = assess(scan, usePrefsStore.getState())
   const { title, color, Icon } = LEVELS[verdict.level]
-
-  const corners = toView(code, box)
-  const xs = corners.map((p) => p.x)
-  const ys = corners.map((p) => p.y)
-  const centre = (Math.min(...xs) + Math.max(...xs)) / 2
-  const above = Math.min(...ys) - TAG_HEIGHT - GAP
-  const ceiling = insets.top + 116
-  const floor = box.height - insets.bottom - 160
-  const x = Math.min(Math.max(centre - TAG_WIDTH / 2, EDGE), box.width - TAG_WIDTH - EDGE)
-  const y = Math.min(Math.max(above >= ceiling ? above : Math.max(...ys) + GAP, ceiling), floor)
 
   const left = useSharedValue(x)
   const top = useSharedValue(y)
@@ -85,6 +98,7 @@ export function LensOverlay({ codes, onOpen }: { codes: LiveCode[]; onOpen: (sca
   const insets = useSafeAreaInsets()
   const [box, setBox] = useState<Size | null>(null)
   const memory = usePrefsStore.getState()
+  const spots = box && place(codes, box, insets.top + 116, box.height - insets.bottom - 160)
 
   return (
     <Box
@@ -117,7 +131,7 @@ export function LensOverlay({ codes, onOpen }: { codes: LiveCode[]; onOpen: (sca
             })}
           </Svg>
           {codes.map((code) => (
-            <Tag key={code.id} code={code} box={box} onOpen={onOpen} />
+            <Tag key={code.id} code={code} {...spots!.get(code.id)!} onOpen={onOpen} />
           ))}
         </>
       )}
