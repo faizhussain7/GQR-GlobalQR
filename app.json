@@ -2,7 +2,7 @@
   "expo": {
     "name": "GlobalQR",
     "slug": "globalqr",
-    "version": "3.0.0",
+    "version": "3.0.1",
     "orientation": "portrait",
     "icon": "./assets/logos/1-code-q/icon.png",
     "scheme": "globalqr",
@@ -55,7 +55,7 @@
       ],
       "predictiveBackGestureEnabled": false,
       "package": "com.mfhappstudio.globalqr",
-      "versionCode": 2
+      "versionCode": 3
     },
     "web": {
       "output": "static",
